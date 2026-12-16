@@ -876,12 +876,12 @@
             <div class="brand-title-row">
               <h1 class="brand-title">澳門住宅房地產市場多維度數據分析儀表板</h1>
             </div>
-            <p class="brand-subtitle">整合整體住宅樓價指數（滾動三個月 / 按季）、樓宇單位買賣成交量、獲發使用准照（建成）及獲發動工批示（新動工）官方數據</p>
+            <p class="brand-subtitle">整合整體住宅樓價指數（滾動三個月 / 按季）、樓宇單位買賣成交量、房屋供應管線、每平方米平均租金、本地居民月工作收入中位數及失業率官方數據</p>
           </div>
         </div>
 
         <div class="meta-badges">
-          <span class="meta-pill">更新日期：<strong class="mono">2026年12月12日</strong></span>
+          <span class="meta-pill">更新日期：<strong class="mono">2026年12月16日</strong></span>
         </div>
       </div>
 
@@ -906,6 +906,18 @@
         <button type="button" class="tab-btn" data-tab="rent" onclick="window.__app && window.__app.switchTab('rent')">
           <span>5. 每平方米平均租金 (2019Q1–2026Q3)</span>
           <span class="tab-count">31季</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="income" onclick="window.__app && window.__app.switchTab('income')">
+          <span>6. 月工作收入中位數 (2008Q1–2024Q4)</span>
+          <span class="tab-count">68季</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="unemployment" onclick="window.__app && window.__app.switchTab('unemployment')">
+          <span>7. 本地居民失業率 (2008Q1–2026Q3)</span>
+          <span class="tab-count">75季</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="mortgage" onclick="window.__app && window.__app.switchTab('mortgage')">
+          <span>8. 住宅按揭貸款統計 (2008Q4–2026年10月)</span>
+          <span class="tab-count">191期</span>
         </button>
       </nav>
     </div>
@@ -1054,36 +1066,15 @@
       </div>
 
       <div class="card">
-        <div class="controls-row" style="padding-bottom:12px;border-bottom:1px solid var(--bg-muted);">
+        <div class="chart-header">
           <div>
-            <h2 class="chart-title">雙期精準對比計算器 &amp; 物業估值換算試算</h2>
-            <p class="chart-subtitle">選擇任意兩個歷史參考期（A → B），輸入基準估值即自動按三區指數比例試算最新估值與賬面增減</p>
+            <h3 class="chart-title">按月環比 (MoM %) 與 按年同比 (YoY %) 並排雙柱圖</h3>
+            <p class="chart-subtitle">藍色柱為按月環比變化（MoM%），琥珀色柱為較去年同期同比變化（YoY%），並排獨立比較不使用堆疊</p>
           </div>
-          <div class="btn-group">
-            <button type="button" class="chip-btn" onclick="window.__app && window.__app.setCompPreset('peak')">歷史高位 → 最新</button>
-            <button type="button" class="chip-btn" onclick="window.__app && window.__app.setCompPreset('yoy')">去年同期 → 最新</button>
-            <button type="button" class="chip-btn" onclick="window.__app && window.__app.setCompPreset('first')">2017首期 → 最新</button>
-          </div>
+          <div class="legend-inline" id="rMomentumLegend"></div>
         </div>
-
-        <div class="calc-grid">
-          <div class="calc-input-box">
-            <div>
-              <label for="r-comp-a" class="control-label" style="display:block;margin-bottom:4px;">基準期 A (買入/評估起點)</label>
-              <select id="r-comp-a" style="width:100%;" onchange="window.__app && window.__app.renderRollingComparator()"></select>
-            </div>
-            <div>
-              <label for="r-comp-b" class="control-label" style="display:block;margin-bottom:4px;">對比期 B (目標/最新終點)</label>
-              <select id="r-comp-b" style="width:100%;" onchange="window.__app && window.__app.renderRollingComparator()"></select>
-            </div>
-            <div>
-              <label for="r-val-input" class="control-label" style="display:block;margin-bottom:4px;">基準期 A 物業估值 (萬澳門元 MOP)</label>
-              <input type="number" id="r-val-input" value="800" min="1" step="10" style="width:100%;font-weight:700;" oninput="window.__app && window.__app.renderRollingComparator()" />
-              <p class="chart-subtitle" style="margin-top:4px;">公式：推算估值 = 基準估值 × (對比期 B 指數 ÷ 基準期 A 指數)</p>
-            </div>
-          </div>
-
-          <div class="calc-cards-grid" id="r-comp-results"></div>
+        <div class="canvas-wrapper sm">
+          <canvas id="rMomentumChart"></canvas>
         </div>
       </div>
 
@@ -1843,10 +1834,541 @@
       </div>
     </section>
 
+
+    <!-- ===================================================================== -->
+    <!-- 分頁六：本地居民勞動力月工作收入中位數 (2008Q1–2024Q4，共 68 季)          -->
+    <!-- ===================================================================== -->
+    <section id="panel-income" class="module-panel">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">最新季度總體收入中位數</span>
+            <span class="kpi-tag" id="inc-kpi-period">2024年第4季</span>
+          </div>
+          <div class="kpi-main">
+            <span class="kpi-value text-amber tabular-nums" id="inc-kpi-total">20,500</span>
+            <span class="kpi-pill pill-neutral" id="inc-kpi-qoq">0.00% 按季</span>
+          </div>
+          <div class="kpi-footer">
+            <span>單位：澳門元 / 月</span>
+            <span>按年: <strong class="mono" id="inc-kpi-yoy">+2.50%</strong></span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">選定行業最新收入中位數</span>
+            <span class="kpi-tag" id="inc-kpi-ind-name">文娛博彩及其他服務業</span>
+          </div>
+          <div class="kpi-main">
+            <span class="kpi-value text-sky tabular-nums" id="inc-kpi-ind-val">20,500</span>
+            <span class="kpi-pill pill-neutral" id="inc-kpi-ind-ratio">與總體持平</span>
+          </div>
+          <div class="kpi-footer">
+            <span>最新最高行業: <strong class="text-emerald mono">公共行政 53,000</strong></span>
+            <span>最低: <strong class="text-rose mono">製造/不動產 15,000</strong></span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">選定區間總體高 / 低位</span>
+            <span class="kpi-tag" id="inc-kpi-count">共 68 季</span>
+          </div>
+          <div class="kpi-main" style="justify-content: space-between;">
+            <div>
+              <div style="font-size:0.7rem;color:var(--text-muted);">區間最高</div>
+              <div class="mono font-bold" style="font-size:1.2rem;" id="inc-kpi-high">20,500</div>
+              <div class="mono text-amber" style="font-size:0.68rem;" id="inc-kpi-high-p">2024年第1季</div>
+            </div>
+            <div style="border-left:1px solid var(--border-light);padding-left:12px;">
+              <div style="font-size:0.7rem;color:var(--text-muted);">區間最低</div>
+              <div class="mono font-bold" style="font-size:1.2rem;" id="inc-kpi-low">9,000</div>
+              <div class="mono text-sky" style="font-size:0.68rem;" id="inc-kpi-low-p">2008年第2季</div>
+            </div>
+          </div>
+          <div class="kpi-footer">
+            <span>區間高低波幅</span>
+            <span class="mono font-bold" id="inc-kpi-amp">11,500 澳門元</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">區間首尾累計增長 / 回調</span>
+            <span class="kpi-tag">Income Growth</span>
+          </div>
+          <div class="kpi-main">
+            <span class="kpi-value text-emerald tabular-nums" id="inc-kpi-ret-pct">+115.79%</span>
+            <span class="mono text-muted" style="font-size:0.8rem;" id="inc-kpi-ret-pts">(+11,000 元)</span>
+          </div>
+          <div class="kpi-footer">
+            <span>自區間高位回調</span>
+            <span class="mono font-bold" id="inc-kpi-dd">0.00% (0 元)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card controls-stack">
+        <div class="controls-row">
+          <div class="btn-group">
+            <span class="control-label">收入週期：</span>
+            <button type="button" class="chip-btn active" data-inc-range="all" onclick="window.__app && window.__app.setIncomeRange('all', this)">全部</button>
+            <button type="button" class="chip-btn" data-inc-range="1y" onclick="window.__app && window.__app.setIncomeRange('1y', this)">近1年</button>
+            <button type="button" class="chip-btn" data-inc-range="3y" onclick="window.__app && window.__app.setIncomeRange('3y', this)">近3年</button>
+            <button type="button" class="chip-btn" data-inc-range="5y" onclick="window.__app && window.__app.setIncomeRange('5y', this)">近5年</button>
+            <button type="button" class="chip-btn" data-inc-range="10y" onclick="window.__app && window.__app.setIncomeRange('10y', this)">近10年</button>
+          </div>
+          <div class="select-group">
+            <select id="inc-start-select" aria-label="起始季度" onchange="window.__app && window.__app.onIncomeSelectChange()"></select>
+            <span class="text-muted">→</span>
+            <select id="inc-end-select" aria-label="結束季度" onchange="window.__app && window.__app.onIncomeSelectChange()"></select>
+          </div>
+        </div>
+
+        <div class="controls-row controls-divider">
+          <div class="btn-group">
+            <span class="control-label">對照行業與均線：</span>
+            <select id="inc-industry-select" aria-label="選擇對照行業" onchange="window.__app && window.__app.onIncomeIndustryChange()">
+              <option value="gaming">文娛博彩及其他服務業</option>
+              <option value="publicAdmin">公共行政及社保事務</option>
+              <option value="education">教育</option>
+              <option value="health">醫療衛生及社會福利</option>
+              <option value="finance">金融業</option>
+              <option value="utilities">水電及氣體生產供應業</option>
+              <option value="construction">建築業</option>
+              <option value="transport">運輸、倉儲及通訊業</option>
+              <option value="hotelFood">酒店及飲食業</option>
+              <option value="retail">批發及零售業</option>
+              <option value="realEstate">不動產及工商服務業</option>
+              <option value="manufacturing">製造業</option>
+            </select>
+            <button type="button" class="chip-btn ma-on-orange" data-inc-ma-toggle="ma4" onclick="window.__app && window.__app.toggleIncomeMA('ma4', this)">總體 MA4 (1年)</button>
+            <button type="button" class="chip-btn ma-on-violet" data-inc-ma-toggle="ma8" onclick="window.__app && window.__app.toggleIncomeMA('ma8', this)">總體 MA8 (2年)</button>
+          </div>
+          <span class="chart-subtitle">DSEC 本地居民勞動力月工作收入中位數（澳門元；2009Q1 起提供行業分類，‡ 代表抽樣誤差較大不提供資料）</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="chart-header">
+          <div>
+            <h2 class="chart-title" id="inc-main-title">本地居民總體 vs 選定行業月工作收入中位數走勢 (澳門元)</h2>
+            <p class="chart-subtitle">對照本地居民總體月工作收入中位數、選定重點行業收入及總體移動平均線（點擊圖例可隱藏/顯示系列）</p>
+          </div>
+          <div class="legend-inline" id="incMainLegend"></div>
+        </div>
+        <div class="canvas-wrapper">
+          <canvas id="incMainChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="chart-header">
+          <div>
+            <h3 class="chart-title">樓價購買力負擔對照：全澳按季樓價指數 vs 本地居民月工作收入中位數 (2011Q1–2024Q4)</h3>
+            <p class="chart-subtitle">左軸藍色折線為本地居民總體月工作收入中位數（澳門元）；右軸琥珀色折線為全澳按季樓價指數（檢視「樓價跑贏薪資」與近年「樓價回調向購買力回歸」軌跡）</p>
+          </div>
+          <div class="legend-inline" id="incPriceLegend"></div>
+        </div>
+        <div class="canvas-wrapper sm" style="height:260px;">
+          <canvas id="incPriceChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="chart-header">
+          <div>
+            <h3 class="chart-title">購買力比率指標：本地居民月工作收入中位數 / 全澳按季樓價指數 比率走勢 (2011Q1–2024Q4)</h3>
+            <p class="chart-subtitle">計算公式：本地居民總體月工作收入中位數（澳門元）÷ 全澳按季樓價指數</p>
+          </div>
+          <div class="legend-inline" id="incPriceRatioLegend"></div>
+        </div>
+        <div class="canvas-wrapper sm" style="height:240px;">
+          <canvas id="incPriceRatioChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-toolbar">
+          <div>
+            <h2 class="chart-title">本地居民月工作收入中位數按季及分行業明細表 (2008Q1–2024Q4，共 68 季)</h2>
+            <p class="chart-subtitle">DSEC 本地居民勞動力統計 • 單位：澳門元 • 註：自 2009Q1 起界定年齡下限由 14 歲調升至 16 歲；~ 代表沒有數字，‡ 代表抽樣誤差較大不提供</p>
+          </div>
+          <div class="table-actions">
+            <input type="text" id="inc-table-search" placeholder="搜尋年份或季度 (如 2024, 第4季)..." oninput="window.__app && window.__app.renderIncomeTable()" />
+            <select id="inc-table-sort" onchange="window.__app && window.__app.renderIncomeTable()">
+              <option value="time-desc">季度：最新至最舊</option>
+              <option value="time-asc">季度：最舊至最新</option>
+              <option value="total-desc">總體中位數：由高至低</option>
+              <option value="total-asc">總體中位數：由低至高</option>
+            </select>
+            <button type="button" class="btn-export" onclick="window.__app && window.__app.exportCSV('income')">匯出 CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>季度</th>
+                <th class="text-right text-amber">總體中位數</th>
+                <th class="text-right">按季 (QoQ)</th>
+                <th class="text-right">按年 (YoY)</th>
+                <th class="text-right text-sky">文娛博彩</th>
+                <th class="text-right">酒店飲食</th>
+                <th class="text-right">批發零售</th>
+                <th class="text-right">建築業</th>
+                <th class="text-right">金融業</th>
+                <th class="text-right">不動產工商</th>
+                <th class="text-right text-emerald">公共行政</th>
+                <th class="text-right">教育</th>
+                <th class="text-right">醫療社福</th>
+                <th class="text-right">運輸通訊</th>
+                <th class="text-right">水電氣體</th>
+                <th class="text-right">製造業</th>
+              </tr>
+            </thead>
+            <tbody id="inc-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 分頁七：澳門本地居民失業率 (2008Q1–2026Q3，共 75 季)                     -->
+    <!-- ===================================================================== -->
+    <section id="panel-unemployment" class="module-panel">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">最新季度本地居民失業率</span>
+            <span class="kpi-tag" id="unemp-kpi-period">2026年第3季</span>
+          </div>
+          <div class="kpi-main">
+            <span class="kpi-value text-sky tabular-nums" id="unemp-kpi-val">2.3%</span>
+            <span class="kpi-pill pill-up" id="unemp-kpi-qoq">-0.10 百分點按季</span>
+          </div>
+          <div class="kpi-footer">
+            <span>較去年同季 (YoY)</span>
+            <span class="mono font-bold" id="unemp-kpi-yoy">-0.10 百分點</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">選定區間最高 / 最低失業率</span>
+            <span class="kpi-tag" id="unemp-kpi-count">共 75 季</span>
+          </div>
+          <div class="kpi-main" style="justify-content: space-between;">
+            <div>
+              <div style="font-size:0.7rem;color:var(--text-muted);">區間最高 (就業承壓)</div>
+              <div class="mono font-bold text-rose" style="font-size:1.2rem;" id="unemp-kpi-high">5.2%</div>
+              <div class="mono text-muted" style="font-size:0.68rem;" id="unemp-kpi-high-p">2022年第3季</div>
+            </div>
+            <div style="border-left:1px solid var(--border-light);padding-left:12px;">
+              <div style="font-size:0.7rem;color:var(--text-muted);">區間最低 (全民就業)</div>
+              <div class="mono font-bold text-emerald" style="font-size:1.2rem;" id="unemp-kpi-low">2.1%</div>
+              <div class="mono text-muted" style="font-size:0.68rem;" id="unemp-kpi-low-p">2026年第1季</div>
+            </div>
+          </div>
+          <div class="kpi-footer">
+            <span>2026Q1 創 2008 年以來</span>
+            <span class="mono text-emerald font-bold">歷史最低紀錄 2.1%</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">自疫期峰值回落幅度</span>
+            <span class="kpi-tag">From Peak</span>
+          </div>
+          <div class="kpi-main">
+            <span class="kpi-value text-emerald tabular-nums" id="unemp-kpi-dd">-2.90 pp</span>
+            <span class="mono text-muted" style="font-size:0.8rem;" id="unemp-kpi-avg">(區間均值 3.06%)</span>
+          </div>
+          <div class="kpi-footer">
+            <span>2009 金融海嘯高位</span>
+            <span class="mono">2009Q1 (4.8%)</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">就業市場景氣度判讀</span>
+            <span class="kpi-tag">Macro Regime</span>
+          </div>
+          <div class="kpi-main">
+            <span class="kpi-value text-emerald" style="font-size:1.35rem;" id="unemp-kpi-regime">充分就業區間 (&lt;2.5%)</span>
+          </div>
+          <div class="kpi-footer">
+            <span>支撐剛性住屋與租賃需求</span>
+            <span class="mono">連續11季低於 3.0%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card controls-stack">
+        <div class="controls-row">
+          <div class="btn-group">
+            <span class="control-label">失業率週期：</span>
+            <button type="button" class="chip-btn active" data-unemp-range="all" onclick="window.__app && window.__app.setUnempRange('all', this)">全部</button>
+            <button type="button" class="chip-btn" data-unemp-range="1y" onclick="window.__app && window.__app.setUnempRange('1y', this)">近1年</button>
+            <button type="button" class="chip-btn" data-unemp-range="3y" onclick="window.__app && window.__app.setUnempRange('3y', this)">近3年</button>
+            <button type="button" class="chip-btn" data-unemp-range="5y" onclick="window.__app && window.__app.setUnempRange('5y', this)">近5年</button>
+            <button type="button" class="chip-btn" data-unemp-range="10y" onclick="window.__app && window.__app.setUnempRange('10y', this)">近10年</button>
+          </div>
+          <div class="select-group">
+            <select id="unemp-start-select" aria-label="起始季度" onchange="window.__app && window.__app.onUnempSelectChange()"></select>
+            <span class="text-muted">→</span>
+            <select id="unemp-end-select" aria-label="結束季度" onchange="window.__app && window.__app.onUnempSelectChange()"></select>
+          </div>
+        </div>
+
+        <div class="controls-row controls-divider">
+          <div class="btn-group">
+            <span class="control-label">移動平均線：</span>
+            <button type="button" class="chip-btn ma-on-orange" data-unemp-ma-toggle="ma4" onclick="window.__app && window.__app.toggleUnempMA('ma4', this)">MA4 (1年)</button>
+            <button type="button" class="chip-btn ma-on-violet" data-unemp-ma-toggle="ma8" onclick="window.__app && window.__app.toggleUnempMA('ma8', this)">MA8 (2年)</button>
+          </div>
+          <span class="chart-subtitle">DSEC 澳門本地居民勞動力失業率按季統計（單位：%；自 2009Q1 起勞動人口年齡下限由 14 歲調升至 16 歲）</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="chart-header">
+          <div>
+            <h2 class="chart-title">澳門本地居民失業率按季歷史走勢 (2008Q1 – 2026Q3)</h2>
+            <p class="chart-subtitle">完整呈現 2009 金融海嘯、2012–2019 黃金充分就業期、2020–2022 疫情衝擊及 2023–2026 復甦全週期（點擊圖例可隱藏/顯示系列）</p>
+          </div>
+          <div class="legend-inline" id="unempMainLegend"></div>
+        </div>
+        <div class="canvas-wrapper">
+          <canvas id="unempMainChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="chart-header">
+          <div>
+            <h3 class="chart-title">宏觀就業 vs 樓市交投聯動：本地居民失業率 (%) vs 樓宇單位總買賣成交量 (2008Q1–2026Q3)</h3>
+            <p class="chart-subtitle">左軸藍色柱狀為每季樓宇單位總買賣成交量；右軸玫瑰紅折線為本地居民失業率（檢視高失業率期交投凍結與低失業率期之購買力分化）</p>
+          </div>
+          <div class="legend-inline" id="unempTxLegend"></div>
+        </div>
+        <div class="canvas-wrapper sm" style="height:260px;">
+          <canvas id="unempTxChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-toolbar">
+          <div>
+            <h2 class="chart-title">本地居民失業率按季明細表 (2008Q1–2026Q3，共 75 季)</h2>
+            <p class="chart-subtitle">DSEC 本地居民勞動力按季統計 • 單位：%</p>
+          </div>
+          <div class="table-actions">
+            <input type="text" id="unemp-table-search" placeholder="搜尋年份或季度 (如 2026, 第3季)..." oninput="window.__app && window.__app.renderUnempTable()" />
+            <select id="unemp-table-sort" onchange="window.__app && window.__app.renderUnempTable()">
+              <option value="time-desc">季度：最新至最舊</option>
+              <option value="time-asc">季度：最舊至最新</option>
+              <option value="rate-desc">失業率：由高至低</option>
+              <option value="rate-asc">失業率：由低至高</option>
+            </select>
+            <button type="button" class="btn-export" onclick="window.__app && window.__app.exportCSV('unemployment')">匯出 CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>季度</th>
+                <th class="text-right text-sky">本地居民失業率 (%)</th>
+                <th class="text-right">按季變動 (百分點)</th>
+                <th class="text-right">按年變動 (百分點)</th>
+                <th class="text-right text-orange">MA4 (1年均線)</th>
+                <th class="text-right text-violet">MA8 (2年均線)</th>
+                <th class="text-right">就業景氣區間</th>
+              </tr>
+            </thead>
+            <tbody id="unemp-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ===================================================================== -->
+    <!-- 分頁八：澳門住宅按揭貸款統計 (2008Q4–2026年10月，共 191 期)            -->
+    <!-- ===================================================================== -->
+    <section id="panel-mortgage" class="module-panel">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">最新期新批核住宅按揭貸款</span>
+            <span class="kpi-tag" id="mtg-kpi-period">2026年10月</span>
+          </div>
+          <div class="kpi-main">
+            <span class="kpi-value text-amber tabular-nums" id="mtg-kpi-new">6.83 億</span>
+            <span class="kpi-pill pill-down" id="mtg-kpi-new-mom">-40.64% 按期</span>
+          </div>
+          <div class="kpi-footer">
+            <span>居民: <strong class="text-sky mono" id="mtg-kpi-new-res">6.66 億</strong></span>
+            <span>非居民: <strong class="text-emerald mono" id="mtg-kpi-new-non">0.17 億</strong></span>
+            <span>樓花: <strong class="text-violet mono" id="mtg-kpi-new-eq">0.49 億</strong></span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">最新未償還住宅按揭貸款總額</span>
+            <span class="kpi-tag" id="mtg-kpi-out-tag">期末結餘</span>
+          </div>
+          <div class="kpi-main">
+            <span class="kpi-value text-sky tabular-nums" id="mtg-kpi-out">1,988.97 億</span>
+            <span class="kpi-pill pill-down" id="mtg-kpi-out-mom">-0.46% 按期</span>
+          </div>
+          <div class="kpi-footer">
+            <span>居民佔比: <strong class="text-sky mono" id="mtg-kpi-out-res-share">96.87%</strong></span>
+            <span>自高位回調: <strong class="text-rose mono" id="mtg-kpi-out-dd">-16.71%</strong></span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">最新住宅按揭貸款拖欠比率</span>
+            <span class="kpi-tag">逾期 &gt; 3個月</span>
+          </div>
+          <div class="kpi-main">
+            <span class="kpi-value text-rose tabular-nums" id="mtg-kpi-delinq">3.70%</span>
+            <span class="kpi-pill pill-down" id="mtg-kpi-delinq-chg">+0.00 pp 按期</span>
+          </div>
+          <div class="kpi-footer">
+            <span>區間最高: <strong class="text-rose mono" id="mtg-kpi-delinq-high">3.70%</strong></span>
+            <span>區間最低: <strong class="text-emerald mono" id="mtg-kpi-delinq-low">0.00%</strong></span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-header">
+            <span class="kpi-label">選定區間未償還按揭極值</span>
+            <span class="kpi-tag" id="mtg-kpi-count">共 191 期</span>
+          </div>
+          <div class="kpi-main" style="justify-content: space-between;">
+            <div>
+              <div style="font-size:0.7rem;color:var(--text-muted);">未償還總額高位</div>
+              <div class="mono font-bold text-amber" style="font-size:1.15rem;" id="mtg-kpi-out-high">2,387.95 億</div>
+              <div class="mono text-muted" style="font-size:0.68rem;" id="mtg-kpi-out-high-p">2021年08月</div>
+            </div>
+            <div style="border-left:1px solid var(--border-light);padding-left:12px;">
+              <div style="font-size:0.7rem;color:var(--text-muted);">新批核單期高峰</div>
+              <div class="mono font-bold text-emerald" style="font-size:1.15rem;" id="mtg-kpi-new-high">109.10 億</div>
+              <div class="mono text-muted" style="font-size:0.68rem;" id="mtg-kpi-new-high-p">2011年第2季</div>
+            </div>
+          </div>
+          <div class="kpi-footer">
+            <span>資料來源：澳門金融管理局 (AMCM)</span>
+            <span class="mono">單位：澳門元 / %</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card controls-stack">
+        <div class="controls-row">
+          <div class="btn-group">
+            <span class="control-label">統計週期：</span>
+            <button type="button" class="chip-btn active" data-mtg-range="all" onclick="window.__app && window.__app.setMtgRange('all', this)">全部</button>
+            <button type="button" class="chip-btn" data-mtg-range="1y" onclick="window.__app && window.__app.setMtgRange('1y', this)">近1年</button>
+            <button type="button" class="chip-btn" data-mtg-range="3y" onclick="window.__app && window.__app.setMtgRange('3y', this)">近3年</button>
+            <button type="button" class="chip-btn" data-mtg-range="5y" onclick="window.__app && window.__app.setMtgRange('5y', this)">近5年</button>
+            <button type="button" class="chip-btn" data-mtg-range="10y" onclick="window.__app && window.__app.setMtgRange('10y', this)">近10年</button>
+          </div>
+          <div class="select-group">
+            <select id="mtg-start-select" aria-label="起始期數" onchange="window.__app && window.__app.onMtgSelectChange()"></select>
+            <span class="text-muted">→</span>
+            <select id="mtg-end-select" aria-label="結束期數" onchange="window.__app && window.__app.onMtgSelectChange()"></select>
+          </div>
+        </div>
+
+        <div class="controls-row controls-divider">
+          <div class="btn-group">
+            <span class="control-label">移動平均線：</span>
+            <button type="button" class="chip-btn ma-on-orange" data-mtg-ma-toggle="ma6" onclick="window.__app && window.__app.toggleMtgMA('ma6', this)">MA6 (6期均線)</button>
+            <button type="button" class="chip-btn ma-on-violet" data-mtg-ma-toggle="ma12" onclick="window.__app && window.__app.toggleMtgMA('ma12', this)">MA12 (12期均線)</button>
+          </div>
+          <span class="chart-subtitle">澳門金融管理局 (AMCM) 物業按揭貸款統計（2008Q4–2011Q4 為按季數字，2012年01月起為按月數字；0# 代表小於採用單位半數）</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="chart-header">
+          <div>
+            <h2 class="chart-title">新批核住宅按揭貸款走勢（總數 / 居民 / 非居民 / 樓花按揭）</h2>
+            <p class="chart-subtitle">左軸柱狀與折線反映每期新批核住宅按揭貸款規模及結構（單位：億澳門元，點擊圖例可隱藏/顯示系列）</p>
+          </div>
+          <div class="legend-inline" id="mtgNewLegend"></div>
+        </div>
+        <div class="canvas-wrapper">
+          <canvas id="mtgNewChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="chart-header">
+          <div>
+            <h3 class="chart-title">未償還住宅按揭貸款總額（億澳門元）與 住宅按揭貸款拖欠比率（%）雙軸走勢</h3>
+            <p class="chart-subtitle">左軸藍色折線為期末未償還住宅按揭貸款總額（億澳門元）；右軸玫瑰紅折線為住宅按揭貸款拖欠比率（逾期超過三個月比率 %）</p>
+          </div>
+          <div class="legend-inline" id="mtgOutDelinqLegend"></div>
+        </div>
+        <div class="canvas-wrapper">
+          <canvas id="mtgOutDelinqChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="table-toolbar">
+          <div>
+            <h2 class="chart-title">澳門住宅按揭貸款統計完整明細表 (2008Q4–2026年10月，共 191 期)</h2>
+            <p class="chart-subtitle">澳門金融管理局 (AMCM) 公開統計數據 • 金額單位：千澳門元 • 拖欠比率單位：%（0# 代表數字小於採用單位半數）</p>
+          </div>
+          <div class="table-actions">
+            <input type="text" id="mtg-table-search" placeholder="搜尋年份/月份/季度 (如 2026, 2021年08月)..." oninput="window.__app && window.__app.renderMtgTable()" />
+            <select id="mtg-table-sort" onchange="window.__app && window.__app.renderMtgTable()">
+              <option value="time-desc">時間：最新至最舊</option>
+              <option value="time-asc">時間：最舊至最新</option>
+              <option value="new-desc">新批核總數：由高至低</option>
+              <option value="out-desc">未償還總額：由高至低</option>
+              <option value="delinq-desc">拖欠比率：由高至低</option>
+            </select>
+            <button type="button" class="btn-export" onclick="window.__app && window.__app.exportCSV('mortgage')">匯出 CSV</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>統計期</th>
+                <th>頻率</th>
+                <th class="text-right text-amber">新批核總數 (千澳門元)</th>
+                <th class="text-right text-sky">新批核_居民</th>
+                <th class="text-right text-emerald">新批核_非居民</th>
+                <th class="text-right text-violet">當中_樓花按揭</th>
+                <th class="text-right text-sky">未償還總額 (千澳門元)</th>
+                <th class="text-right">未償還_居民</th>
+                <th class="text-right">未償還_非居民</th>
+                <th class="text-right text-rose">住宅按揭拖欠比率 (%)</th>
+              </tr>
+            </thead>
+            <tbody id="mtg-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
     <!-- 網站最下方頁尾 -->
     <footer class="site-footer">
       <div class="footer-top">
-        <span>資料來源：澳門特別行政區政府統計暨普查局（DSEC）公開統計數據（整體住宅樓價指數、樓宇單位買賣、獲發使用准照樓宇、獲發動工批示樓宇）</span>
+        <span>資料來源：澳門特別行政區政府統計暨普查局（DSEC）公開統計數據（整體住宅樓價指數、樓宇單位買賣、獲發使用准照樓宇、獲發動工批示樓宇、住宅平均租金、本地居民月工作收入中位數及失業率）</span>
         <span class="mono text-muted">2011年 = 100 • 1983Q1–2026Q3</span>
       </div>
       <p>
@@ -2103,11 +2625,13 @@
 
       const ROLLING_DATA = ROLLING_BASE.map((d, i) => {
         const prev = i > 0 ? ROLLING_BASE[i - 1] : null;
+        const yoyPrev = i >= 12 ? ROLLING_BASE[i - 12] : null;
         return {
           index: i,
           seq: i + 1,
           ...d,
           momMacau: prev ? ((d.macau - prev.macau) / prev.macau) * 100 : null,
+          yoyMacau: yoyPrev ? ((d.macau - yoyPrev.macau) / yoyPrev.macau) * 100 : null,
           spread: Number((d.cotai - d.peninsula).toFixed(1)),
           ma: {
             macau: {
@@ -2134,6 +2658,104 @@
       const RENT_BASE = RAW_RENT.map(r => ({
         quarter: r[0], macau: r[1], peninsula: r[2], taipa: r[3], coloane: r[4], flag: r[5]
       }));
+
+      const RAW_INCOME = [["2008年第1季", 9500, null, null, null, null, null, null, null, null, null, null, null, null], ["2008年第2季", 9000, null, null, null, null, null, null, null, null, null, null, null, null], ["2008年第3季", 10000, null, null, null, null, null, null, null, null, null, null, null, null], ["2008年第4季", 10000, null, null, null, null, null, null, null, null, null, null, null, null], ["2009年第1季", 10000, 7500, null, 8000, 7500, 7000, null, null, 6400, 18000, null, null, 12000], ["2009年第2季", 10000, 6500, null, 8000, 7000, 7000, null, null, 6000, 18000, null, null, 12000], ["2009年第3季", 10000, 7500, null, 8000, 7000, 7000, null, null, 6500, 20100, null, null, 12000], ["2009年第4季", 10000, 7500, null, 8000, 7500, 7000, null, null, 6000, 22600, null, null, 12000], ["2010年第1季", 10000, 8000, null, 8500, 8000, 7000, null, null, 6000, 18000, null, null, 12000], ["2010年第2季", 10000, 8000, null, 8000, 7500, 7000, null, null, 6500, 18000, null, null, 12000], ["2010年第3季", 10000, 8000, null, 9000, 7500, 7500, null, null, 6000, 20000, null, null, 12000], ["2010年第4季", 10000, 8000, null, 9500, 8000, 7800, null, null, 7000, 22000, null, null, 12600], ["2011年第1季", 10000, 8000, null, 9800, 8000, 8000, 10000, null, 7000, 18900, 15000, null, 13000], ["2011年第2季", 10000, 8000, null, 9700, 8000, 8000, 10000, null, 7000, 19200, 15000, null, 13000], ["2011年第3季", 11000, 8200, null, 10000, 8300, 8000, 10000, null, 7500, 23000, 15000, null, 13000], ["2011年第4季", 12000, 8500, null, 10000, 8500, 8500, 10300, null, 8000, 24000, 15000, null, 13500], ["2012年第1季", 13000, 9000, null, 10500, 9000, 9500, 10500, null, 8600, 22000, 15000, null, 14500], ["2012年第2季", 12500, 9000, null, 10500, 9000, 9000, 11000, null, 9000, 22600, 16000, null, 14500], ["2012年第3季", 13000, 9400, null, 11000, 10000, 9800, 11800, null, 8500, 28000, 17000, null, 15000], ["2012年第4季", 13000, 10200, null, 12000, 10000, 10000, 12000, null, 9000, 28200, 16500, null, 15000], ["2013年第1季", 14500, 10000, 18000, 12000, 10000, 11000, 12000, 17000, 9800, 25700, 18000, 17300, 16000], ["2013年第2季", 14000, 10000, 18000, 12000, 10300, 10000, 12500, 15000, 9000, 25300, 18300, 17800, 15300], ["2013年第3季", 15000, 10000, 17000, 12000, 10300, 10000, 12800, 16000, 10000, 30000, 19000, 18000, 15500], ["2013年第4季", 15000, 10000, 18000, 12000, 11000, 10000, 12000, 15000, 10000, 30100, 19000, 19000, 16000], ["2014年第1季", 15000, 10400, 20000, 13000, 12000, 11000, 13000, 20000, 10000, 27500, 20000, 18000, 17000], ["2014年第2季", 15000, 10000, 20000, 13000, 12000, 11000, 13000, 18000, 10000, 28600, 20000, 15000, 16000], ["2014年第3季", 15600, 10000, 20000, 15000, 12000, 12000, 13600, 17000, 11000, 34000, 21000, 16300, 17000], ["2014年第4季", 16000, 11000, 26000, 14000, 12000, 12000, 13000, 15500, 10500, 34700, 20000, 19000, 17500], ["2015年第1季", 18000, 14000, 35000, 15000, 14000, 13000, 14800, 20000, 12300, 31600, 23000, 20000, 19000], ["2015年第2季", 17500, 12000, 25000, 15300, 12000, 13100, 15000, 18000, 12600, 32400, 22100, 21000, 18000], ["2015年第3季", 18000, 12800, 23000, 15000, 12000, 13300, 15000, 16300, 13000, 38700, 22000, 20000, 19000], ["2015年第4季", 18000, 13000, 23000, 15000, 13000, 13000, 15000, 18000, 12000, 36300, 20000, 19000, 19000], ["2016年第1季", 18000, 12000, 27500, 15000, 15000, 14000, 15000, 18300, 13000, 32400, 23000, 21000, 19300], ["2016年第2季", 18000, 15000, 20000, 15000, 13000, 14000, 13000, 19000, 12000, 33200, 20000, 21000, 19000], ["2016年第3季", 18000, 13000, 20000, 16000, 13000, 14000, 15000, 18900, 13100, 36600, 21100, 25000, 19000], ["2016年第4季", 18000, 13000, 20000, 15000, 13000, 13000, 14000, 18000, 13000, 38000, 22000, 25000, 19000], ["2017年第1季", 19000, 15000, 25000, 15500, 14500, 14000, 15000, 20000, 12000, 35000, 23000, 21200, 20000], ["2017年第2季", 18000, 15000, 34000, 15300, 14000, 15000, 15300, 20000, 12000, 35600, 25000, 21500, 19000], ["2017年第3季", 19000, 15000, 29000, 15300, 14000, 15000, 16000, 18000, 12000, 40000, 25000, 22000, 19300], ["2017年第4季", 19000, 14000, 31000, 16000, 14800, 14000, 16000, 20000, 14000, 40000, 24000, 23300, 19000], ["2018年第1季", 20000, 15000, 30000, 16000, 15000, 15000, 18000, 20000, 15000, 37400, 25000, 25500, 20000], ["2018年第2季", 20000, 15300, 30000, 16000, 15000, 15000, 16000, 22000, 14000, 37800, 25000, 23500, 20000], ["2018年第3季", 20000, 15300, 24000, 17000, 13800, 15000, 16000, 20000, 14000, 44200, 28000, 25000, 20000], ["2018年第4季", 20000, 14000, 29000, 18000, 15000, 15000, 17000, 20000, 15000, 42900, 25000, 25000, 20000], ["2019年第1季", 20000, 15800, 20000, 18000, 15000, 16000, 18000, 20500, 15000, 37000, 28000, 26000, 20000], ["2019年第2季", 20000, 13000, 26000, 17000, 15000, 16000, 16500, 21000, 14400, 38700, 29900, 26500, 20000], ["2019年第3季", 20000, 10000, 25000, 18300, 15000, 15000, 16000, 21000, 15000, 44900, 27000, 25000, 20000], ["2019年第4季", 20000, 14000, 20000, 17000, 15000, 16000, 17000, 20500, 15000, 44900, 26000, 26500, 20000], ["2020年第1季", 20000, 18000, 20000, 17000, 15000, 16000, 18000, 22000, 14000, 40000, 28000, 30000, 20000], ["2020年第2季", 20000, 15000, 22000, 16800, 13500, 15400, 15300, 20500, 12800, 40000, 27000, 25000, 20000], ["2020年第3季", 18300, 13300, 20200, 17000, 14300, 15000, 15000, 22000, 14000, 46700, 26000, 24000, 17000], ["2020年第4季", 19000, 17000, 34000, 16800, 14000, 15000, 15000, 22000, 14000, 47000, 25000, 25000, 19000], ["2021年第1季", 20000, 18000, 40000, 18000, 15000, 15000, 15000, 21000, 14500, 43000, 25000, 25000, 19800], ["2021年第2季", 20000, 15000, 32000, 16400, 15000, 15000, 15000, 20000, 15000, 43700, 26000, 23000, 19800], ["2021年第3季", 20000, 14500, null, 18000, 15000, 15000, 16000, 20500, 14400, 48800, 30000, 25000, 20000], ["2021年第4季", 20000, 15000, 24000, 16200, 14800, 15000, 15500, 21000, 13000, 46400, 26500, 30000, 20000], ["2022年第1季", 20000, 15000, 30000, 18000, 15000, 15800, 15000, 20000, 14000, 40000, 25900, 25900, 20500], ["2022年第2季", 19400, 15000, null, 16000, 14000, 15000, 15000, 20000, 11000, 41000, 27000, 21400, 20000], ["2022年第3季", 17000, 13000, null, 15300, 12000, 13000, 15000, 20000, 10300, 50000, 28000, 24500, 16000], ["2022年第4季", 19000, 13000, 20500, 16000, 13000, 15000, 15000, 21000, 13000, 46000, 25500, 23500, 19800], ["2023年第1季", 20000, 14000, 25000, 15000, 15000, 16000, 15300, 20000, 13000, 42000, 26000, 25000, 20000], ["2023年第2季", 20000, 15000, 20000, 16000, 15000, 15000, 16800, 20500, 13000, 43700, 27500, 25000, 20000], ["2023年第3季", 20000, 15000, 22000, 18300, 15000, 15000, 18000, 22000, 15000, 51000, 29000, 25000, 20200], ["2023年第4季", 20000, 14000, 30000, 18500, 15000, 15000, 18000, 20500, 15000, 49200, 27000, 23000, 20200], ["2024年第1季", 20500, 15000, 27000, 18300, 15300, 16000, 18000, 24000, 15000, 45100, 26000, 25000, 22000], ["2024年第2季", 20000, 15000, 20400, 17000, 15700, 16000, 18000, 22000, 15000, 45000, 28000, 23600, 20900], ["2024年第3季", 20500, 14000, 20500, 20000, 15800, 16000, 18000, 22500, 15000, 53600, 29500, 27500, 21000], ["2024年第4季", 20500, 15000, null, 20000, 15300, 16300, 18000, 22600, 15000, 53000, 28000, 29000, 20500]];
+      const RAW_UNEMPLOYMENT = [["2008年第1季", 3.7], ["2008年第2季", 3.4], ["2008年第3季", 4.0], ["2008年第4季", 4.0], ["2009年第1季", 4.8], ["2009年第2季", 4.5], ["2009年第3季", 4.6], ["2009年第4季", 3.7], ["2010年第1季", 3.7], ["2010年第2季", 3.4], ["2010年第3季", 3.5], ["2010年第4季", 3.3], ["2011年第1季", 3.3], ["2011年第2季", 3.4], ["2011年第3季", 3.4], ["2011年第4季", 2.8], ["2012年第1季", 2.5], ["2012年第2季", 2.7], ["2012年第3季", 2.6], ["2012年第4季", 2.4], ["2013年第1季", 2.5], ["2013年第2季", 2.3], ["2013年第3季", 2.5], ["2013年第4季", 2.5], ["2014年第1季", 2.3], ["2014年第2季", 2.3], ["2014年第3季", 2.3], ["2014年第4季", 2.4], ["2015年第1季", 2.4], ["2015年第2季", 2.5], ["2015年第3季", 2.7], ["2015年第4季", 2.6], ["2016年第1季", 2.7], ["2016年第2季", 2.6], ["2016年第3季", 2.6], ["2016年第4季", 2.7], ["2017年第1季", 2.8], ["2017年第2季", 2.7], ["2017年第3季", 2.7], ["2017年第4季", 2.5], ["2018年第1季", 2.6], ["2018年第2季", 2.4], ["2018年第3季", 2.4], ["2018年第4季", 2.4], ["2019年第1季", 2.3], ["2019年第2季", 2.3], ["2019年第3季", 2.5], ["2019年第4季", 2.3], ["2020年第1季", 2.9], ["2020年第2季", 3.5], ["2020年第3季", 4.1], ["2020年第4季", 3.8], ["2021年第1季", 4.0], ["2021年第2季", 3.9], ["2021年第3季", 3.9], ["2021年第4季", 4.1], ["2022年第1季", 4.5], ["2022年第2季", 4.8], ["2022年第3季", 5.2], ["2022年第4季", 4.5], ["2023年第1季", 3.9], ["2023年第2季", 3.5], ["2023年第3季", 3.1], ["2023年第4季", 2.9], ["2024年第1季", 2.7], ["2024年第2季", 2.3], ["2024年第3季", 2.3], ["2024年第4季", 2.3], ["2025年第1季", 2.5], ["2025年第2季", 2.5], ["2025年第3季", 2.4], ["2025年第4季", 2.3], ["2026年第1季", 2.1], ["2026年第2季", 2.4], ["2026年第3季", 2.3]];
+
+      const INCOME_INDUSTRIES = {
+        gaming: { key: "gaming", label: "文娛博彩及其他服務業", short: "文娛博彩", color: "#0284c7" },
+        publicAdmin: { key: "publicAdmin", label: "公共行政及社保事務", short: "公共行政", color: "#059669" },
+        education: { key: "education", label: "教育", short: "教育", color: "#2563eb" },
+        health: { key: "health", label: "醫療衛生及社會福利", short: "醫療社福", color: "#db2777" },
+        finance: { key: "finance", label: "金融業", short: "金融業", color: "#e11d48" },
+        utilities: { key: "utilities", label: "水電及氣體生產供應業", short: "水電氣體", color: "#0891b2" },
+        construction: { key: "construction", label: "建築業", short: "建築業", color: "#65a30d" },
+        transport: { key: "transport", label: "運輸、倉儲及通訊業", short: "運輸通訊", color: "#4f46e5" },
+        hotelFood: { key: "hotelFood", label: "酒店及飲食業", short: "酒店飲食", color: "#0d9488" },
+        retail: { key: "retail", label: "批發及零售業", short: "批發零售", color: "#ca8a04" },
+        realEstate: { key: "realEstate", label: "不動產及工商服務業", short: "不動產工商", color: "#9333ea" },
+        manufacturing: { key: "manufacturing", label: "製造業", short: "製造業", color: "#475569" }
+      };
+
+      const INCOME_BASE = RAW_INCOME.map(r => ({
+        quarter: r[0],
+        total: r[1],
+        manufacturing: r[2],
+        utilities: r[3],
+        construction: r[4],
+        retail: r[5],
+        hotelFood: r[6],
+        transport: r[7],
+        finance: r[8],
+        realEstate: r[9],
+        publicAdmin: r[10],
+        education: r[11],
+        health: r[12],
+        gaming: r[13]
+      }));
+
+      const INCOME_DATA = INCOME_BASE.map((d, i) => {
+        const prev = i > 0 ? INCOME_BASE[i - 1] : null;
+        const yoyPrev = i >= 4 ? INCOME_BASE[i - 4] : null;
+        return {
+          index: i,
+          ...d,
+          qoq: prev ? ((d.total - prev.total) / prev.total) * 100 : null,
+          yoy: yoyPrev ? ((d.total - yoyPrev.total) / yoyPrev.total) * 100 : null,
+          ma4: calcSMA(INCOME_BASE, i, 4, "total"),
+          ma8: calcSMA(INCOME_BASE, i, 8, "total")
+        };
+      });
+
+      const UNEMP_BASE = RAW_UNEMPLOYMENT.map(r => ({
+        quarter: r[0],
+        rate: r[1]
+      }));
+
+      const UNEMP_DATA = UNEMP_BASE.map((d, i) => {
+        const prev = i > 0 ? UNEMP_BASE[i - 1] : null;
+        const yoyPrev = i >= 4 ? UNEMP_BASE[i - 4] : null;
+        return {
+          index: i,
+          ...d,
+          qoq: prev ? Number((d.rate - prev.rate).toFixed(2)) : null,
+          yoy: yoyPrev ? Number((d.rate - yoyPrev.rate).toFixed(2)) : null,
+          ma4: calcSMA(UNEMP_BASE, i, 4, "rate"),
+          ma8: calcSMA(UNEMP_BASE, i, 8, "rate")
+        };
+      });
+
+      const RAW_MORTGAGE = [["2008年第4季", "Q", 1660092.0, 1534020.0, 126072.0, 56454.0, 34336481.0, 30331230.0, 4005251.0, 0.2, ""], ["2009年第1季", "Q", 2255392.04, 1968668.14, 286723.89, 45627.0, 35159414.13, 31076976.74, 4082437.39, 0.2384, ""], ["2009年第2季", "Q", 3931289.89, 3304415.16, 626874.73, 559697.0, 36764672.86, 32376833.22, 4387839.63, 0.2349, ""], ["2009年第3季", "Q", 6212845.0, 5062908.0, 1149937.0, 903766.0, 40725447.0, 35299992.0, 5425455.0, 0.2348, ""], ["2009年第4季", "Q", 6598410.0, 5644141.0, 954269.0, 709670.0, 44194313.0, 38082342.0, 6111971.0, 0.1941, ""], ["2010年第1季", "Q", 6954442.0, 6464416.0, 490026.0, 413072.0, 48403644.0, 42387224.0, 6016420.0, 0.1533, ""], ["2010年第2季", "Q", 8461491.0, 7841542.0, 619949.0, 1420391.0, 54151619.0, 47641015.0, 6510604.0, 0.1329, ""], ["2010年第3季", "Q", 6572252.0, 6097965.0, 474287.0, 587351.0, 55108869.0, 49049555.0, 6059314.0, 0.1092, ""], ["2010年第4季", "Q", 10425396.0, 9685989.0, 739407.0, 1304319.0, 61191426.0, 54890047.0, 6301379.0, 0.102, ""], ["2011年第1季", "Q", 8462857.0, 7952832.0, 510025.0, 1546554.0, 65248145.0, 58955753.0, 6292392.0, 0.0919, ""], ["2011年第2季", "Q", 10910429.0, 10213028.0, 697401.0, 974882.0, 70770703.0, 64597474.0, 6173229.0, 0.0763, ""], ["2011年第3季", "Q", 6403141.0, 6150934.0, 252207.0, 247237.0, 74293389.0, 68315041.0, 5978348.0, 0.0634, ""], ["2011年第4季", "Q", 4632507.0, 4214870.0, 417637.0, 123954.0, 76195756.0, 69966859.0, 6228897.0, 0.0897, ""], ["2012年01月", "M", 1334841.0, 1232850.0, 101991.0, 23841.0, 76486670.0, 70271115.0, 6215555.0, 0.0635, ""], ["2012年02月", "M", 1587560.0, 1506639.0, 80921.0, 30160.0, 76843926.0, 70683988.0, 6159938.0, 0.0758, ""], ["2012年03月", "M", 2730428.0, 2570435.0, 159993.0, 64030.0, 77891059.0, 71865569.0, 6025490.0, 0.0787, ""], ["2012年04月", "M", 2799389.0, 2566037.0, 233352.0, 95553.0, 79230581.0, 73111590.0, 6118991.0, 0.087, ""], ["2012年05月", "M", 3985041.0, 3805018.0, 180023.0, 154463.0, 80991457.0, 74950874.0, 6040583.0, 0.0666, ""], ["2012年06月", "M", 4019433.0, 3781520.0, 237913.0, 145059.0, 83603062.0, 77385464.0, 6217598.0, 0.0684, ""], ["2012年07月", "M", 3783360.0, 3578010.0, 205350.0, 164855.0, 86158844.0, 79890231.0, 6268613.0, 0.0584, ""], ["2012年08月", "M", 4411948.0, 3896425.0, 515523.0, 237307.0, 88632143.0, 81940793.0, 6691350.0, 0.0576, ""], ["2012年09月", "M", 4662430.0, 4146238.0, 516192.0, 70594.0, 91569572.0, 84555334.0, 7014238.0, 0.0556, ""], ["2012年10月", "M", 4237232.0, 3879583.0, 357649.0, 81170.0, 93950778.0, 86766928.0, 7183850.0, 0.0, "0#"], ["2012年11月", "M", 3570406.0, 3418297.0, 152109.0, 220626.0, 95891447.0, 89132512.0, 6758935.0, 0.0554, ""], ["2012年12月", "M", 2622567.0, 2379793.0, 242774.0, 89776.0, 96661011.0, 89865781.0, 6795230.0, 0.0542, ""], ["2013年01月", "M", 2981957.0, 2887044.0, 94913.0, 115525.0, 98145161.0, 91296039.0, 6849122.0, 0.0633, ""], ["2013年02月", "M", 2047644.0, 1967128.0, 80516.0, 80763.0, 98957284.0, 92158711.0, 6798573.0, 0.0598, ""], ["2013年03月", "M", 3080479.0, 2996503.0, 83976.0, 92711.0, 100416277.0, 93727080.0, 6689197.0, 0.0556, ""], ["2013年04月", "M", 3252269.0, 3167752.0, 84517.0, 131423.0, 102199979.0, 95559716.0, 6640263.0, 0.0512, ""], ["2013年05月", "M", 4135317.0, 4018541.0, 116776.0, 380586.0, 104474446.0, 97914619.0, 6559827.0, 0.0548, ""], ["2013年06月", "M", 2986123.0, 2881942.0, 104181.0, 9348.0, 106394346.0, 99934718.0, 6459628.0, 0.0574, ""], ["2013年07月", "M", 4453641.0, 4377878.0, 75763.0, 33488.0, 108432701.0, 102123992.0, 6308709.0, 0.0541, ""], ["2013年08月", "M", 3326130.0, 3297434.0, 28696.0, 44170.0, 110397503.0, 104195164.0, 6202339.0, 0.0511, ""], ["2013年09月", "M", 4590697.0, 4272153.0, 318544.0, 77919.0, 113142711.0, 106995497.0, 6147214.0, 0.0, "0#"], ["2013年10月", "M", 3197572.0, 3168518.0, 29054.0, 55653.0, 114905779.0, 108682564.0, 6223215.0, 0.0531, ""], ["2013年11月", "M", 2967179.0, 2855770.0, 111409.0, 126228.0, 116719317.0, 110479023.0, 6240294.0, 0.0543, ""], ["2013年12月", "M", 3002226.0, 2975243.0, 26983.0, 141799.0, 118262953.0, 112099275.0, 6163678.0, 0.0563, ""], ["2014年01月", "M", 4360173.0, 4268174.0, 91999.0, 444029.0, 121058830.0, 114991572.0, 6067258.0, 0.0, "0#"], ["2014年02月", "M", 2542176.0, 2492507.0, 49669.0, 138000.0, 122257862.0, 116244990.0, 6012872.0, 0.0521, ""], ["2014年03月", "M", 3507536.0, 3439800.0, 67736.0, 115845.0, 125003424.0, 119135702.0, 5867722.0, 0.064, ""], ["2014年04月", "M", 3496198.0, 3393126.0, 103072.0, 368680.0, 126868240.0, 120731066.0, 6137174.0, 0.0682, ""], ["2014年05月", "M", 6044898.0, 5949116.0, 95782.0, 875046.0, 130641314.0, 124462715.0, 6178599.0, 0.0653, ""], ["2014年06月", "M", 9178177.0, 6926167.0, 2252010.0, 2735879.0, 137751502.0, 129437062.0, 8314440.0, 0.0595, ""], ["2014年07月", "M", 5504184.0, 5384564.0, 119620.0, 1077203.0, 140821697.0, 132473589.0, 8348108.0, 0.0644, ""], ["2014年08月", "M", 5047176.0, 4664157.0, 383019.0, 1368290.0, 144012273.0, 135401992.0, 8610281.0, 0.0617, ""], ["2014年09月", "M", 4553443.0, 4390211.0, 163232.0, 1189605.0, 146814727.0, 137989059.0, 8825668.0, 0.0716, ""], ["2014年10月", "M", 4636956.0, 4505604.0, 131352.0, 830131.0, 149274470.0, 140480009.0, 8794461.0, 0.0625, ""], ["2014年11月", "M", 3387432.0, 3306237.0, 81195.0, 408883.0, 150897695.0, 142028702.0, 8868993.0, 0.0681, ""], ["2014年12月", "M", 3715904.0, 3540072.0, 175832.0, 789301.0, 152885033.0, 143861024.0, 9024009.0, 0.0675, ""], ["2015年01月", "M", 3817136.0, 3689082.0, 128054.0, 337413.0, 154428051.0, 145375909.0, 9052142.0, 0.071, ""], ["2015年02月", "M", 5259345.0, 5151427.0, 107918.0, 904793.0, 155891916.0, 146784297.0, 9107619.0, 0.079, ""], ["2015年03月", "M", 4928053.0, 4613066.0, 314987.0, 1713964.0, 158977819.0, 149587861.0, 9389958.0, 0.0741, ""], ["2015年04月", "M", 4353910.0, 4117882.0, 236028.0, 1582782.0, 162216192.0, 152648017.0, 9568175.0, 0.0743, ""], ["2015年05月", "M", 3721540.0, 3584195.0, 137345.0, 330877.0, 163154448.0, 153534905.0, 9619543.0, 0.077, ""], ["2015年06月", "M", 3933333.0, 3807223.0, 126110.0, 282146.0, 165458061.0, 155771411.0, 9686650.0, 0.0692, ""], ["2015年07月", "M", 4191077.0, 4047589.0, 143488.0, 805758.0, 167021929.0, 157269839.0, 9752090.0, 0.0678, ""], ["2015年08月", "M", 5585259.0, 3587733.0, 1997526.0, 1167244.0, 169009642.0, 158904502.0, 10105140.0, 0.0852, ""], ["2015年09月", "M", 3614176.0, 3495771.0, 118405.0, 1025932.0, 170185717.0, 160068997.0, 10116720.0, 0.0779, ""], ["2015年10月", "M", 2465601.0, 2428015.0, 37586.0, 314845.0, 170274062.0, 160183955.0, 10090107.0, 0.0827, ""], ["2015年11月", "M", 2436525.0, 2369265.0, 67260.0, 399995.0, 170563839.0, 160502326.0, 10061513.0, 0.0898, ""], ["2015年12月", "M", 4978763.0, 4697780.0, 280983.0, 616011.0, 173223625.0, 162956091.0, 10267534.0, 0.0881, ""], ["2016年01月", "M", 3198618.0, 3041255.0, 157363.0, 816318.0, 173993293.0, 163128150.0, 10865143.0, 0.0824, ""], ["2016年02月", "M", 2255807.0, 2071589.0, 184218.0, 694908.0, 174046287.0, 163157720.0, 10888567.0, 0.0907, ""], ["2016年03月", "M", 2964100.0, 2770140.0, 193960.0, 714026.0, 174843737.0, 163794260.0, 11049477.0, 0.0944, ""], ["2016年04月", "M", 2824261.0, 2657863.0, 166398.0, 353351.0, 174886426.0, 163762622.0, 11123804.0, 0.1016, ""], ["2016年05月", "M", 5396318.0, 5281835.0, 114483.0, 2077965.0, 175385940.0, 164101697.0, 11284243.0, 0.1103, ""], ["2016年06月", "M", 4706463.0, 3641480.0, 1064983.0, 244357.0, 176592144.0, 165249939.0, 11342205.0, 0.0969, ""], ["2016年07月", "M", 3498695.0, 3434738.0, 63957.0, 233959.0, 177213146.0, 165926506.0, 11286640.0, 0.123, ""], ["2016年08月", "M", 3709974.0, 3545942.0, 164032.0, 296848.0, 177948876.0, 166485864.0, 11463012.0, 0.1496, ""], ["2016年09月", "M", 5355191.0, 5290585.0, 64606.0, 252852.0, 178614066.0, 167031932.0, 11582134.0, 0.1457, ""], ["2016年10月", "M", 2867670.0, 2806445.0, 61225.0, 269513.0, 178631756.0, 167290897.0, 11340859.0, 0.1501, ""], ["2016年11月", "M", 4504358.0, 3521334.0, 983024.0, 257745.0, 179614791.0, 168040589.0, 11574202.0, 0.173, ""], ["2016年12月", "M", 4154746.0, 3885890.0, 268856.0, 310261.0, 181844181.0, 169077214.0, 12766967.0, 0.1694, ""], ["2017年01月", "M", 3491983.0, 3377792.0, 114191.0, 162617.0, 181553088.0, 169034160.0, 12518928.0, 0.1818, ""], ["2017年02月", "M", 2592026.0, 2495338.0, 96688.0, 173829.0, 182438244.0, 171212550.0, 11225694.0, 0.1855, ""], ["2017年03月", "M", 4135734.0, 4034254.0, 101480.0, 333141.0, 182723541.0, 171628257.0, 11095284.0, 0.1791, ""], ["2017年04月", "M", 3360213.0, 3270733.0, 89480.0, 376722.0, 183298755.0, 172407095.0, 10891660.0, 0.1652, ""], ["2017年05月", "M", 5737020.0, 4249350.0, 1487670.0, 443142.0, 184524829.0, 172599749.0, 11925080.0, 0.1814, ""], ["2017年06月", "M", 4845841.0, 4737543.0, 108298.0, 729466.0, 185802655.0, 174219204.0, 11583451.0, 0.1615, ""], ["2017年07月", "M", 5771854.0, 3820520.0, 1951334.0, 166477.0, 187916076.0, 175619413.0, 12296663.0, 0.1681, ""], ["2017年08月", "M", 3205163.0, 3113430.0, 91733.0, 133862.0, 188083735.0, 175775690.0, 12308045.0, 0.1912, ""], ["2017年09月", "M", 2811660.0, 2753433.0, 58227.0, 144951.0, 188311446.0, 176027341.0, 12284105.0, 0.189, ""], ["2017年10月", "M", 2805046.0, 2720603.0, 84443.0, 187903.0, 188629422.0, 176345430.0, 12283992.0, 0.1843, ""], ["2017年11月", "M", 4063256.0, 4028507.0, 34749.0, 328322.0, 189152983.0, 176931090.0, 12221893.0, 0.1896, ""], ["2017年12月", "M", 3158478.0, 3073266.0, 85212.0, 324464.0, 190484344.0, 178025007.0, 12459337.0, 0.2048, ""], ["2018年01月", "M", 3630449.0, 3540580.0, 89869.0, 324897.0, 190809191.0, 178567477.0, 12241714.0, 0.2173, ""], ["2018年02月", "M", 2600519.0, 2556890.0, 43629.0, 269795.0, 190805803.0, 178595840.0, 12209963.0, 0.2366, ""], ["2018年03月", "M", 6164116.0, 4653910.0, 1510206.0, 514704.0, 191666839.0, 179023726.0, 12643113.0, 0.2234, ""], ["2018年04月", "M", 3982013.0, 3912652.0, 69361.0, 666852.0, 192561559.0, 180023365.0, 12538194.0, 0.2223, ""], ["2018年05月", "M", 4896051.0, 4815951.0, 80100.0, 882908.0, 193694662.0, 181214780.0, 12479882.0, 0.2145, ""], ["2018年06月", "M", 7402088.0, 4698777.0, 2703311.0, 555506.0, 198734219.0, 183549786.0, 15184433.0, 0.2096, ""], ["2018年07月", "M", 5230280.0, 5145749.0, 84531.0, 629460.0, 200859031.0, 185718969.0, 15140062.0, 0.1958, ""], ["2018年08月", "M", 7335586.0, 7194046.0, 141540.0, 503710.0, 205225142.0, 190029109.0, 15196033.0, 0.1917, ""], ["2018年09月", "M", 9673821.0, 8338763.0, 1335058.0, 171885.0, 212420803.0, 196714147.0, 15706656.0, 0.1885, ""], ["2018年10月", "M", 3368963.0, 3325808.0, 43155.0, 341698.0, 213313769.0, 197647085.0, 15666684.0, 0.1784, ""], ["2018年11月", "M", 3591731.0, 3554066.0, 37665.0, 483633.0, 213658111.0, 198040999.0, 15617112.0, 0.1604, ""], ["2018年12月", "M", 3670883.0, 3560321.0, 110562.0, 1195635.0, 216046885.0, 200421353.0, 15625532.0, 0.1626, ""], ["2019年01月", "M", 4411267.0, 4322827.0, 88440.0, 1324598.0, 218375040.0, 202771549.0, 15603491.0, 0.1564, ""], ["2019年02月", "M", 1817081.0, 1777552.0, 39529.0, 379869.0, 218293610.0, 202767079.0, 15526531.0, 0.1704, ""], ["2019年03月", "M", 3376128.0, 3251552.0, 124576.0, 788841.0, 219136756.0, 204088972.0, 15047784.0, 0.173, ""], ["2019年04月", "M", 2535740.0, 2500923.0, 34817.0, 607905.0, 219498771.0, 204565102.0, 14933669.0, 0.2449, ""], ["2019年05月", "M", 3943795.0, 3801331.0, 142464.0, 599092.0, 221349735.0, 205963866.0, 15385869.0, 0.2524, ""], ["2019年06月", "M", 6038512.0, 5952166.0, 86346.0, 464293.0, 224227282.0, 208620042.0, 15607240.0, 0.2244, ""], ["2019年07月", "M", 4769148.0, 4702001.0, 67147.0, 306572.0, 225571085.0, 210246075.0, 15325010.0, 0.2235, ""], ["2019年08月", "M", 4101290.0, 4040868.0, 60422.0, 250491.0, 226619970.0, 211417887.0, 15202083.0, 0.2254, ""], ["2019年09月", "M", 3717491.0, 3665630.0, 51861.0, 264552.0, 228324692.0, 213309755.0, 15014937.0, 0.2395, ""], ["2019年10月", "M", 3517296.0, 3416660.0, 100636.0, 248179.0, 229070823.0, 214213249.0, 14857574.0, 0.2401, ""], ["2019年11月", "M", 3415437.0, 3385950.0, 29487.0, 343229.0, 230718365.0, 216021978.0, 14696387.0, 0.2298, ""], ["2019年12月", "M", 3011642.0, 2910154.0, 101488.0, 478760.0, 230872236.0, 216399658.0, 14472578.0, 0.234, ""], ["2020年01月", "M", 3000758.0, 2955058.0, 45700.0, 503151.0, 231401036.0, 217030181.0, 14370855.0, 0.2457, ""], ["2020年02月", "M", 1442296.0, 1419742.0, 22554.0, 222402.0, 230859355.0, 216658835.0, 14200520.0, 0.2598, ""], ["2020年03月", "M", 3106179.0, 3075784.0, 30395.0, 497735.0, 231410019.0, 217352042.0, 14057977.0, 0.2568, ""], ["2020年04月", "M", 2014696.0, 2009456.0, 5240.0, 234147.0, 231427200.0, 217380212.0, 14046988.0, 0.2682, ""], ["2020年05月", "M", 2714034.0, 2706166.0, 7868.0, 293219.0, 231958937.0, 217912223.0, 14046714.0, 0.273, ""], ["2020年06月", "M", 4633259.0, 3176860.0, 1456399.0, 273368.0, 232305753.0, 218299704.0, 14006049.0, 0.2692, ""], ["2020年07月", "M", 8328354.0, 5987554.0, 2340800.0, 886029.0, 232142798.0, 219108718.0, 13034080.0, 0.2655, ""], ["2020年08月", "M", 4909399.0, 3800594.0, 1108805.0, 620665.0, 232938555.0, 219981194.0, 12957361.0, 0.2698, ""], ["2020年09月", "M", 6797039.0, 5116642.0, 1680397.0, 528176.0, 234008249.0, 221012593.0, 12995656.0, 0.2668, ""], ["2020年10月", "M", 2735659.0, 2700761.0, 34898.0, 349446.0, 234705376.0, 221617280.0, 13088096.0, 0.2744, ""], ["2020年11月", "M", 2919101.0, 2894007.0, 25094.0, 314625.0, 234899820.0, 221614966.0, 13284854.0, 0.2606, ""], ["2020年12月", "M", 3489649.0, 3444517.0, 45132.0, 493144.0, 238436329.0, 225301853.0, 13134476.0, 0.2556, ""], ["2021年01月", "M", 2843362.0, 2800106.0, 43256.0, 322646.0, 238799077.0, 225771254.0, 13027823.0, 0.249, ""], ["2021年02月", "M", 2148573.0, 2142363.0, 6210.0, 236870.0, 239018402.0, 226120257.0, 12898145.0, 0.2504, ""], ["2021年03月", "M", 2989283.0, 2980002.0, 9281.0, 314645.0, 238614495.0, 226328404.0, 12286091.0, 0.2458, ""], ["2021年04月", "M", 2378865.0, 2337750.0, 41115.0, 294641.0, 238419268.0, 226310388.0, 12108880.0, 0.2447, ""], ["2021年05月", "M", 3036894.0, 2996730.0, 40164.0, 168397.0, 238768853.0, 226628260.0, 12140593.0, 0.2447, ""], ["2021年06月", "M", 3852022.0, 3635082.0, 216940.0, 292594.0, 240470802.0, 228141126.0, 12329676.0, 0.243, ""], ["2021年07月", "M", 4112910.0, 4064027.0, 48883.0, 382914.0, 239742233.0, 227510996.0, 12231237.0, 0.2421, ""], ["2021年08月", "M", 3465042.0, 3434640.0, 30402.0, 305362.0, 239858605.0, 227694222.0, 12164383.0, 0.2579, ""], ["2021年09月", "M", 3464473.0, 3406142.0, 58331.0, 389834.0, 241374287.0, 229243577.0, 12130710.0, 0.2441, ""], ["2021年10月", "M", 2328778.0, 2327171.0, 1607.0, 204378.0, 240942161.0, 228985717.0, 11956444.0, 0.2505, ""], ["2021年11月", "M", 3224374.0, 3103567.0, 120807.0, 271848.0, 242743680.0, 230747565.0, 11996115.0, 0.2862, ""], ["2021年12月", "M", 2564262.0, 2526778.0, 37484.0, 398194.0, 243366172.0, 230609058.0, 12757114.0, 0.2851, ""], ["2022年01月", "M", 3521716.0, 3497209.0, 24507.0, 756852.0, 242953996.0, 230401595.0, 12552401.0, 0.2913, ""], ["2022年02月", "M", 2072375.0, 2052663.0, 19712.0, 598927.0, 242868166.0, 230467114.0, 12401052.0, 0.306, ""], ["2022年03月", "M", 2677715.0, 2636579.0, 41136.0, 448044.0, 242562480.0, 230263866.0, 12298614.0, 0.3459, ""], ["2022年04月", "M", 1649098.0, 1627592.0, 21506.0, 153091.0, 241750402.0, 229611827.0, 12138575.0, 0.3479, ""], ["2022年05月", "M", 1741866.0, 1708462.0, 33404.0, 123395.0, 241502798.0, 229389795.0, 12113003.0, 0.3643, ""], ["2022年06月", "M", 1396303.0, 1387067.0, 9236.0, 29844.0, 240235585.0, 228151996.0, 12083589.0, 0.3984, ""], ["2022年07月", "M", 772716.0, 772716.0, 0.0, 12961.0, 239722762.0, 227685661.0, 12037101.0, 0.4587, ""], ["2022年08月", "M", 1666296.0, 1633108.0, 33188.0, 38054.0, 239183917.0, 227113670.0, 12070247.0, 0.463, ""], ["2022年09月", "M", 1922915.0, 1911268.0, 11647.0, 62321.0, 238520028.0, 226317692.0, 12202336.0, 0.4713, ""], ["2022年10月", "M", 985104.0, 979086.0, 6018.0, 26253.0, 237708916.0, 225588176.0, 12120740.0, 0.4718, ""], ["2022年11月", "M", 1387874.0, 1380608.0, 7266.0, 43654.0, 237578850.0, 225498063.0, 12080787.0, 0.4636, ""], ["2022年12月", "M", 3030587.0, 2617718.0, 412869.0, 34434.0, 238489606.0, 226467320.0, 12022286.0, 0.4646, ""], ["2023年01月", "M", 1444715.0, 1386288.0, 58427.0, 9488.0, 237844252.0, 225946381.0, 11897871.0, 0.4962, ""], ["2023年02月", "M", 1221192.0, 1175402.0, 45790.0, 3505.0, 236772402.0, 224867553.0, 11904849.0, 0.4968, ""], ["2023年03月", "M", 1911750.0, 1886249.0, 25501.0, 21900.0, 236090308.0, 224394297.0, 11696011.0, 0.6008, ""], ["2023年04月", "M", 1554660.0, 1531691.0, 22969.0, 24720.0, 235408144.0, 223857230.0, 11550914.0, 0.6914, ""], ["2023年05月", "M", 2629746.0, 2606899.0, 22847.0, 27757.0, 233930681.0, 222648451.0, 11282230.0, 0.7098, ""], ["2023年06月", "M", 1679643.0, 1663121.0, 16522.0, 37711.0, 233755452.0, 222546898.0, 11208554.0, 0.6666, ""], ["2023年07月", "M", 1198033.0, 1189154.0, 8879.0, 58615.0, 233006891.0, 222143151.0, 10863740.0, 0.6804, ""], ["2023年08月", "M", 1445642.0, 1425534.0, 20108.0, 51119.0, 232429401.0, 221795053.0, 10634348.0, 0.6877, ""], ["2023年09月", "M", 1174174.0, 1147238.0, 26936.0, 31317.0, 231758669.0, 221306009.0, 10452660.0, 0.7462, ""], ["2023年10月", "M", 883004.0, 868083.0, 14921.0, 19689.0, 231081486.0, 220605633.0, 10475853.0, 0.8234, ""], ["2023年11月", "M", 977921.0, 956594.0, 21327.0, 23981.0, 230162909.0, 219808578.0, 10354331.0, 0.8526, ""], ["2023年12月", "M", 928525.0, 916261.0, 12264.0, 53952.0, 229286928.0, 219044131.0, 10242797.0, 0.8488, ""], ["2024年01月", "M", 1193956.0, 1167359.0, 26597.0, 61644.0, 228536359.0, 218335962.0, 10200397.0, 0.9111, ""], ["2024年02月", "M", 686292.0, 665965.0, 20327.0, 29906.0, 227771311.0, 217510557.0, 10260754.0, 0.9442, ""], ["2024年03月", "M", 904103.0, 902903.0, 1200.0, 110328.0, 227287523.0, 216864598.0, 10422925.0, 3.4017, ""], ["2024年04月", "M", 1389813.0, 1376423.0, 13390.0, 272558.0, 226468889.0, 216326767.0, 10142122.0, 3.4312, ""], ["2024年05月", "M", 1024680.0, 1002652.0, 22028.0, 82815.0, 225702652.0, 215606762.0, 10095890.0, 3.4824, ""], ["2024年06月", "M", 1199404.0, 1170698.0, 28706.0, 28488.0, 224674533.0, 214695382.0, 9979151.0, 3.5303, ""], ["2024年07月", "M", 1265731.0, 1228399.0, 37332.0, 5945.0, 223556496.0, 213816220.0, 9740276.0, 4.2341, ""], ["2024年08月", "M", 1257716.0, 1237865.0, 19851.0, 37402.0, 223072081.0, 213378392.0, 9693689.0, 4.2715, ""], ["2024年09月", "M", 3045039.0, 2996382.0, 48657.0, 62671.0, 220173251.0, 212599590.0, 7573661.0, 3.372, ""], ["2024年10月", "M", 1297492.0, 1244603.0, 52889.0, 296542.0, 219516233.0, 212111824.0, 7404409.0, 3.3978, ""], ["2024年11月", "M", 1229323.0, 1184861.0, 44462.0, 99394.0, 219150833.0, 211801835.0, 7348998.0, 3.4137, ""], ["2024年12月", "M", 1009790.0, 975392.0, 34398.0, 93929.0, 218086656.0, 210742061.0, 7344595.0, 3.5149, ""], ["2025年01月", "M", 1326957.0, 1290762.0, 36195.0, 44782.0, 217627647.0, 210285311.0, 7342336.0, 3.5684, ""], ["2025年02月", "M", 724091.0, 711542.0, 12549.0, 14916.0, 216861343.0, 209448802.0, 7412541.0, 3.5857, ""], ["2025年03月", "M", 776467.0, 766360.0, 10107.0, 47513.0, 215710497.0, 208367571.0, 7342926.0, 3.5878, ""], ["2025年04月", "M", 883275.0, 818382.0, 64893.0, 60741.0, 214387963.0, 207229963.0, 7158000.0, 3.5655, ""], ["2025年05月", "M", 946517.0, 925889.0, 20628.0, 41756.0, 213579117.0, 206499323.0, 7079794.0, 3.6128, ""], ["2025年06月", "M", 1057715.0, 1023539.0, 34176.0, 47322.0, 212579484.0, 205535635.0, 7043849.0, 3.6555, ""], ["2025年07月", "M", 1054823.0, 1039580.0, 15243.0, 130041.0, 211212403.0, 204253107.0, 6959296.0, 3.7106, ""], ["2025年08月", "M", 820819.0, 806053.0, 14766.0, 77396.0, 209860040.0, 202958725.0, 6901315.0, 3.7614, ""], ["2025年09月", "M", 1132370.0, 1080053.0, 52317.0, 58305.0, 208666198.0, 201781858.0, 6884340.0, 3.7981, ""], ["2025年10月", "M", 1177462.0, 1146957.0, 30505.0, 104062.0, 208134452.0, 201282447.0, 6852005.0, 3.8228, ""], ["2025年11月", "M", 1251089.0, 1235294.0, 15795.0, 328376.0, 207715264.0, 200899486.0, 6815778.0, 3.8513, ""], ["2025年12月", "M", 898362.0, 898362.0, 0.0, 146211.0, 206452753.0, 199658884.0, 6793869.0, 3.6065, ""], ["2026年01月", "M", 1587144.0, 1566761.0, 20383.0, 348798.0, 206055008.0, 199292644.0, 6762364.0, 3.6473, ""], ["2026年02月", "M", 661183.0, 660153.0, 1030.0, 48184.0, 204821171.0, 198092248.0, 6728923.0, 3.6197, ""], ["2026年03月", "M", 1093034.0, 1089645.0, 3389.0, 42366.0, 203972375.0, 197336782.0, 6635593.0, 3.5489, ""], ["2026年04月", "M", 1150078.0, 1139552.0, 10526.0, 16087.0, 203352535.0, 196818741.0, 6533794.0, 3.5937, ""], ["2026年05月", "M", 1114331.0, 1077788.0, 36543.0, 18006.0, 202897863.0, 196362069.0, 6535794.0, 3.6258, ""], ["2026年06月", "M", 1458408.0, 1428163.0, 30245.0, 4828.0, 201976906.0, 195483354.0, 6493552.0, 3.6395, ""], ["2026年07月", "M", 862479.0, 854235.0, 8244.0, 28788.0, 201118581.0, 194713610.0, 6404971.0, 3.6442, ""], ["2026年08月", "M", 860218.0, 840835.0, 19383.0, 14866.0, 200309801.0, 193931894.0, 6377907.0, 3.6916, ""], ["2026年09月", "M", 1150827.0, 1132555.0, 18272.0, 16247.0, 199826876.0, 193480293.0, 6346583.0, 3.6977, ""], ["2026年10月", "M", 683142.0, 666054.0, 17088.0, 49391.0, 198896987.0, 192679193.0, 6217794.0, 3.6988, ""]];
+
+      const MORTGAGE_BASE = RAW_MORTGAGE.map(r => ({
+        period: r[0],
+        freq: r[1],
+        newTotal: r[2],
+        newRes: r[3],
+        newNon: r[4],
+        newEq: r[5],
+        outTotal: r[6],
+        outRes: r[7],
+        outNon: r[8],
+        delinq: r[9],
+        delinqFlag: r[10]
+      }));
+
+      const MORTGAGE_DATA = MORTGAGE_BASE.map((d, i) => {
+        const prev = i > 0 ? MORTGAGE_BASE[i - 1] : null;
+        return {
+          index: i,
+          ...d,
+          newMom: prev && prev.newTotal > 0 ? ((d.newTotal - prev.newTotal) / prev.newTotal) * 100 : null,
+          outMom: prev && prev.outTotal > 0 ? ((d.outTotal - prev.outTotal) / prev.outTotal) * 100 : null,
+          delinqChg: prev ? Number((d.delinq - prev.delinq).toFixed(4)) : null,
+          newMa6: calcSMA(MORTGAGE_BASE, i, 6, "newTotal"),
+          newMa12: calcSMA(MORTGAGE_BASE, i, 12, "newTotal"),
+          outMa6: calcSMA(MORTGAGE_BASE, i, 6, "outTotal"),
+          outMa12: calcSMA(MORTGAGE_BASE, i, 12, "outTotal")
+        };
+      });
+
 
       const RENT_DATA = RENT_BASE.map((d, i) => {
         const prev = i > 0 ? RENT_BASE[i - 1] : null;
@@ -2724,7 +3346,23 @@
         rentEnd: RENT_DATA.length - 1,
         rentMaTarget: "macau",
         rentShowMA4: true,
-        rentShowMA8: true
+        rentShowMA8: true,
+        // 分頁六
+        incStart: 0,
+        incEnd: INCOME_DATA.length - 1,
+        incIndustry: "gaming",
+        incShowMA4: true,
+        incShowMA8: true,
+        // 分頁七
+        unempStart: 0,
+        unempEnd: UNEMP_DATA.length - 1,
+        unempShowMA4: true,
+        unempShowMA8: true,
+        // 分頁八
+        mtgStart: 0,
+        mtgEnd: MORTGAGE_DATA.length - 1,
+        mtgShowMA6: true,
+        mtgShowMA12: true
       };
 
       // =======================================================================
@@ -2915,49 +3553,31 @@
           }
         });
 
-        renderRollingComparator();
+        renderNativeChart("rMomentumChart", {
+          labels: slice.map(d => d.period),
+          legendElId: "rMomentumLegend",
+          series: [
+            {
+              id: "r_mom",
+              label: "按月環比 MoM (%)",
+              type: "groupedBar",
+              color: "#0284c7",
+              data: slice.map(d => (d.momMacau !== null ? Number(d.momMacau.toFixed(2)) : null)),
+              formatTooltip: v => (v !== null ? fmtSigned(v, 2, "%") : "—")
+            },
+            {
+              id: "r_yoy",
+              label: "按年同比 YoY (%)",
+              type: "groupedBar",
+              color: "#d97706",
+              data: slice.map(d => (d.yoyMacau !== null ? Number(d.yoyMacau.toFixed(2)) : null)),
+              formatTooltip: v => (v !== null ? fmtSigned(v, 2, "%") : "—")
+            }
+          ],
+          leftAxis: { symmetric: true, formatTick: v => `${v > 0 ? "+" : ""}${v.toFixed(0)}%` }
+        });
+
         renderRollingTable();
-      }
-
-      function renderRollingComparator() {
-        const itemA = ROLLING_DATA[state.rCompA] || ROLLING_DATA[0];
-        const itemB = ROLLING_DATA[state.rCompB] || ROLLING_DATA[ROLLING_DATA.length - 1];
-        const baseVal = Math.max(1, Number(document.getElementById("r-val-input").value) || 800);
-
-        const regions = [
-          { key: "macau", name: "全澳整體住宅", color: "text-amber" },
-          { key: "peninsula", name: "澳門半島", color: "text-sky" },
-          { key: "cotai", name: "路氹區域", color: "text-emerald" }
-        ];
-
-        document.getElementById("r-comp-results").innerHTML = regions.map(reg => {
-          const idxA = itemA[reg.key];
-          const idxB = itemB[reg.key];
-          const pct = ((idxB - idxA) / idxA) * 100;
-          const estVal = baseVal * (idxB / idxA);
-          const diffVal = estVal - baseVal;
-          const up = diffVal >= 0;
-          return `
-            <div class="calc-res-card">
-              <div>
-                <div class="kpi-header">
-                  <span class="font-bold ${reg.color}" style="font-size:0.82rem;">${reg.name}</span>
-                  <span class="kpi-pill ${up ? "pill-up" : "pill-down"}">${fmtSigned(pct, 2, "%")}</span>
-                </div>
-                <div class="mono text-muted" style="font-size:0.72rem;margin-top:6px;">
-                  指數：${idxA.toFixed(1)} → ${idxB.toFixed(1)} (${fmtSigned(idxB - idxA, 1)} 點)
-                </div>
-              </div>
-              <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--border-light);">
-                <div style="font-size:0.7rem;color:var(--text-muted);">推算對比期 B 估值</div>
-                <div class="mono font-bold" style="font-size:1.25rem;">${estVal.toFixed(1)} 萬</div>
-                <div class="mono font-bold ${up ? "text-emerald" : "text-rose"}" style="font-size:0.75rem;">
-                  賬面變動：${fmtSigned(diffVal, 1, " 萬 MOP")}
-                </div>
-              </div>
-            </div>
-          `;
-        }).join("");
       }
 
       function renderRollingTable() {
@@ -3478,6 +4098,576 @@
         `).join("");
       }
 
+
+      // =======================================================================
+      // 8C. 分頁六渲染：本地居民月工作收入中位數 (68季)
+      // =======================================================================
+      function renderIncome() {
+        const slice = INCOME_DATA.slice(state.incStart, state.incEnd + 1);
+        const first = slice[0];
+        const latest = slice[slice.length - 1];
+        const indMeta = INCOME_INDUSTRIES[state.incIndustry] || INCOME_INDUSTRIES.gaming;
+
+        document.getElementById("inc-kpi-period").textContent = latest.quarter;
+        document.getElementById("inc-kpi-total").textContent = latest.total.toLocaleString();
+
+        const qoqEl = document.getElementById("inc-kpi-qoq");
+        qoqEl.textContent = latest.qoq !== null ? `${fmtSigned(latest.qoq, 2, "%")} 按季` : "首季";
+        qoqEl.className = `kpi-pill ${latest.qoq > 0 ? "pill-up" : latest.qoq < 0 ? "pill-down" : "pill-neutral"}`;
+        document.getElementById("inc-kpi-yoy").textContent = latest.yoy !== null ? fmtSigned(latest.yoy, 2, "%") : "—";
+
+        document.getElementById("inc-kpi-ind-name").textContent = indMeta.label;
+        const indVal = latest[indMeta.key];
+        document.getElementById("inc-kpi-ind-val").textContent = indVal !== null ? indVal.toLocaleString() : "‡ (不提供)";
+        const indRatioEl = document.getElementById("inc-kpi-ind-ratio");
+        if (indVal !== null) {
+          const diffPct = ((indVal - latest.total) / latest.total) * 100;
+          indRatioEl.textContent = Math.abs(diffPct) < 0.01 ? "與總體持平" : `較總體 ${fmtSigned(diffPct, 1, "%")}`;
+          indRatioEl.className = `kpi-pill ${diffPct > 0 ? "pill-up" : diffPct < 0 ? "pill-down" : "pill-neutral"}`;
+        } else {
+          indRatioEl.textContent = "抽樣誤差較大";
+          indRatioEl.className = "kpi-pill pill-neutral";
+        }
+
+        let highItem = slice[0], lowItem = slice[0];
+        slice.forEach(d => {
+          if (d.total > highItem.total) highItem = d;
+          if (d.total < lowItem.total) lowItem = d;
+        });
+
+        document.getElementById("inc-kpi-count").textContent = `共 ${slice.length} 季`;
+        document.getElementById("inc-kpi-high").textContent = highItem.total.toLocaleString();
+        document.getElementById("inc-kpi-high-p").textContent = highItem.quarter;
+        document.getElementById("inc-kpi-low").textContent = lowItem.total.toLocaleString();
+        document.getElementById("inc-kpi-low-p").textContent = lowItem.quarter;
+        document.getElementById("inc-kpi-amp").textContent = `${(highItem.total - lowItem.total).toLocaleString()} 澳門元`;
+
+        const retPts = latest.total - first.total;
+        const retPct = (retPts / first.total) * 100;
+        const retEl = document.getElementById("inc-kpi-ret-pct");
+        retEl.textContent = fmtSigned(retPct, 2, "%");
+        retEl.className = `kpi-value tabular-nums ${retPts >= 0 ? "text-emerald" : "text-rose"}`;
+        document.getElementById("inc-kpi-ret-pts").textContent = `(${retPts >= 0 ? "+" : ""}${retPts.toLocaleString()} 元)`;
+
+        const ddPts = latest.total - highItem.total;
+        const ddPct = (ddPts / highItem.total) * 100;
+        document.getElementById("inc-kpi-dd").textContent = `${fmtSigned(ddPct, 2, "%")} (${ddPts >= 0 ? "+" : ""}${ddPts.toLocaleString()} 元)`;
+
+        document.getElementById("inc-main-title").textContent = "本地居民總體 vs 全部行業月工作收入中位數走勢 (澳門元)";
+
+        const series = [
+          {
+            id: "inc_total",
+            label: "本地居民總體",
+            type: "line",
+            color: "#d97706",
+            borderWidth: 3.0,
+            data: slice.map(d => d.total),
+            formatTooltip: v => `${v.toLocaleString()} 澳門元`
+          },
+          ...Object.values(INCOME_INDUSTRIES).map(ind => ({
+            id: `inc_${ind.key}`,
+            label: ind.short,
+            type: "line",
+            color: ind.color,
+            borderWidth: ind.key === state.incIndustry ? 2.6 : 1.7,
+            data: slice.map(d => d[ind.key]),
+            formatTooltip: v => (v !== null ? `${v.toLocaleString()} 澳門元` : "— / ‡")
+          }))
+        ];
+
+        if (state.incShowMA4) {
+          series.push({
+            id: "inc_ma4",
+            label: "總體 MA4 (1年)",
+            type: "line",
+            color: "#ea580c",
+            borderWidth: 1.8,
+            dash: [5, 3],
+            hidePoints: true,
+            data: slice.map(d => d.ma4),
+            formatTooltip: v => (v ? `${Math.round(v).toLocaleString()} 澳門元` : "—")
+          });
+        }
+        if (state.incShowMA8) {
+          series.push({
+            id: "inc_ma8",
+            label: "總體 MA8 (2年)",
+            type: "line",
+            color: "#7c3aed",
+            borderWidth: 1.8,
+            dash: [7, 4],
+            hidePoints: true,
+            data: slice.map(d => d.ma8),
+            formatTooltip: v => (v ? `${Math.round(v).toLocaleString()} 澳門元` : "—")
+          });
+        }
+
+        renderNativeChart("incMainChart", {
+          labels: slice.map(d => d.quarter),
+          series,
+          legendElId: "incMainLegend",
+          leftAxis: { formatTick: v => v.toLocaleString() }
+        });
+
+        // 2011Q1–2024Q4 樓價指數 vs 月工作收入中位數
+        const ipSlice = INCOME_DATA.filter(d => QUARTERLY_DATA.some(q => q.quarter === d.quarter));
+        const ipLabels = ipSlice.map(d => d.quarter);
+        const ipIncomes = ipSlice.map(d => d.total);
+        const ipPrices = ipSlice.map(d => {
+          const found = QUARTERLY_DATA.find(q => q.quarter === d.quarter);
+          return found ? found.macau : null;
+        });
+
+        renderNativeChart("incPriceChart", {
+          labels: ipLabels,
+          legendElId: "incPriceLegend",
+          series: [
+            { id: "ip_inc", label: "月工作收入中位數 (左軸 澳門元)", type: "line", yAxis: "left", color: "#0284c7", borderWidth: 2.5, data: ipIncomes, formatTooltip: v => `${v.toLocaleString()} 澳門元` },
+            { id: "ip_prc", label: "全澳按季樓價指數 (右軸)", type: "line", yAxis: "right", color: "#d97706", borderWidth: 2.5, data: ipPrices, formatTooltip: v => (v !== null ? v.toFixed(1) : "—") }
+          ],
+          leftAxis: { formatTick: v => v.toLocaleString() },
+          rightAxis: { color: "#d97706", formatTick: v => v.toFixed(0) }
+        });
+
+        const ipRatios = ipSlice.map((d, idx) => {
+          const p = ipPrices[idx];
+          return (p !== null && p > 0) ? Number((d.total / p).toFixed(2)) : null;
+        });
+
+        renderNativeChart("incPriceRatioChart", {
+          labels: ipLabels,
+          legendElId: "incPriceRatioLegend",
+          series: [
+            { id: "ip_ratio", label: "本地居民月工作收入中位數 / 全澳按季樓價指數", type: "line", yAxis: "left", color: "#059669", borderWidth: 2.5, data: ipRatios, formatTooltip: v => (v !== null ? v.toFixed(2) : "—") }
+          ],
+          leftAxis: { formatTick: v => v.toFixed(0) }
+        });
+
+        renderIncomeTable();
+      }
+
+      function renderIncomeTable() {
+        const q = (document.getElementById("inc-table-search").value || "").trim().toLowerCase();
+        const sort = document.getElementById("inc-table-sort").value;
+        let list = INCOME_DATA.filter(d => !q || d.quarter.toLowerCase().includes(q));
+        if (sort === "time-desc") list.sort((a, b) => b.index - a.index);
+        else if (sort === "time-asc") list.sort((a, b) => a.index - b.index);
+        else if (sort === "total-desc") list.sort((a, b) => b.total - a.total);
+        else if (sort === "total-asc") list.sort((a, b) => a.total - b.total);
+
+        const fmtCell = (val, rowIdx) => {
+          if (val !== null && val !== undefined) return val.toLocaleString();
+          return rowIdx < 4 ? "~" : "‡";
+        };
+
+        document.getElementById("inc-table-body").innerHTML = list.map(r => `
+          <tr>
+            <td class="font-bold">${r.quarter}</td>
+            <td class="text-right font-bold text-amber">${r.total.toLocaleString()}</td>
+            <td class="text-right ${r.qoq === null ? "text-muted" : r.qoq >= 0 ? "text-emerald" : "text-rose"}">${r.qoq === null ? "—" : fmtSigned(r.qoq, 2, "%")}</td>
+            <td class="text-right ${r.yoy === null ? "text-muted" : r.yoy >= 0 ? "text-emerald" : "text-rose"}">${r.yoy === null ? "—" : fmtSigned(r.yoy, 2, "%")}</td>
+            <td class="text-right text-sky">${fmtCell(r.gaming, r.index)}</td>
+            <td class="text-right">${fmtCell(r.hotelFood, r.index)}</td>
+            <td class="text-right">${fmtCell(r.retail, r.index)}</td>
+            <td class="text-right">${fmtCell(r.construction, r.index)}</td>
+            <td class="text-right">${fmtCell(r.finance, r.index)}</td>
+            <td class="text-right">${fmtCell(r.realEstate, r.index)}</td>
+            <td class="text-right text-emerald">${fmtCell(r.publicAdmin, r.index)}</td>
+            <td class="text-right">${fmtCell(r.education, r.index)}</td>
+            <td class="text-right">${fmtCell(r.health, r.index)}</td>
+            <td class="text-right">${fmtCell(r.transport, r.index)}</td>
+            <td class="text-right">${fmtCell(r.utilities, r.index)}</td>
+            <td class="text-right">${fmtCell(r.manufacturing, r.index)}</td>
+          </tr>
+        `).join("");
+      }
+
+      // =======================================================================
+      // 8D. 分頁七渲染：澳門本地居民失業率 (75季)
+      // =======================================================================
+      function renderUnemp() {
+        const slice = UNEMP_DATA.slice(state.unempStart, state.unempEnd + 1);
+        const latest = slice[slice.length - 1];
+
+        document.getElementById("unemp-kpi-period").textContent = latest.quarter;
+        document.getElementById("unemp-kpi-val").textContent = `${latest.rate.toFixed(1)}%`;
+
+        const qoqEl = document.getElementById("unemp-kpi-qoq");
+        if (latest.qoq !== null) {
+          qoqEl.textContent = `${fmtSigned(latest.qoq, 2, " 百分點")}按季`;
+          qoqEl.className = `kpi-pill ${latest.qoq <= 0 ? "pill-up" : "pill-down"}`;
+        } else {
+          qoqEl.textContent = "首季";
+          qoqEl.className = "kpi-pill pill-neutral";
+        }
+        document.getElementById("unemp-kpi-yoy").textContent = latest.yoy !== null ? `${fmtSigned(latest.yoy, 2, " 百分點")}` : "—";
+
+        let highItem = slice[0], lowItem = slice[0], sumRate = 0;
+        slice.forEach(d => {
+          if (d.rate > highItem.rate) highItem = d;
+          if (d.rate < lowItem.rate) lowItem = d;
+          sumRate += d.rate;
+        });
+        const avgRate = sumRate / Math.max(1, slice.length);
+
+        document.getElementById("unemp-kpi-count").textContent = `共 ${slice.length} 季`;
+        document.getElementById("unemp-kpi-high").textContent = `${highItem.rate.toFixed(1)}%`;
+        document.getElementById("unemp-kpi-high-p").textContent = highItem.quarter;
+        document.getElementById("unemp-kpi-low").textContent = `${lowItem.rate.toFixed(1)}%`;
+        document.getElementById("unemp-kpi-low-p").textContent = lowItem.quarter;
+
+        const ddVal = latest.rate - highItem.rate;
+        document.getElementById("unemp-kpi-dd").textContent = `${fmtSigned(ddVal, 2, " pp")}`;
+        document.getElementById("unemp-kpi-avg").textContent = `(區間均值 ${avgRate.toFixed(2)}%)`;
+
+        const regimeEl = document.getElementById("unemp-kpi-regime");
+        if (latest.rate < 2.5) {
+          regimeEl.textContent = "充分就業區間 (<2.5%)";
+          regimeEl.className = "kpi-value text-emerald";
+        } else if (latest.rate <= 3.5) {
+          regimeEl.textContent = "平穩就業區間 (2.5%–3.5%)";
+          regimeEl.className = "kpi-value text-sky";
+        } else {
+          regimeEl.textContent = "就業承壓區間 (>3.5%)";
+          regimeEl.className = "kpi-value text-rose";
+        }
+
+        const series = [
+          {
+            id: "unemp_rate",
+            label: "本地居民失業率 (%)",
+            type: "line",
+            color: "#0284c7",
+            borderWidth: 2.8,
+            data: slice.map(d => d.rate),
+            formatTooltip: v => `${v.toFixed(1)}%`
+          }
+        ];
+
+        if (state.unempShowMA4) {
+          series.push({
+            id: "unemp_ma4",
+            label: "MA4 (1年均線)",
+            type: "line",
+            color: "#ea580c",
+            borderWidth: 1.8,
+            dash: [5, 3],
+            hidePoints: true,
+            data: slice.map(d => d.ma4),
+            formatTooltip: v => (v ? `${v.toFixed(2)}%` : "—")
+          });
+        }
+        if (state.unempShowMA8) {
+          series.push({
+            id: "unemp_ma8",
+            label: "MA8 (2年均線)",
+            type: "line",
+            color: "#7c3aed",
+            borderWidth: 1.8,
+            dash: [7, 4],
+            hidePoints: true,
+            data: slice.map(d => d.ma8),
+            formatTooltip: v => (v ? `${v.toFixed(2)}%` : "—")
+          });
+        }
+
+        renderNativeChart("unempMainChart", {
+          labels: slice.map(d => d.quarter),
+          series,
+          legendElId: "unempMainLegend",
+          leftAxis: { formatTick: v => `${v.toFixed(1)}%` }
+        });
+
+        // 2008Q1–2026Q3 失業率 vs 樓宇總買賣成交量
+        const utLabels = UNEMP_DATA.map(d => d.quarter);
+        const utRates = UNEMP_DATA.map(d => d.rate);
+        const utTxs = UNEMP_DATA.map(d => {
+          const found = TX_DATA.find(t => t.quarter === d.quarter);
+          return found ? found.total : null;
+        });
+
+        renderNativeChart("unempTxChart", {
+          labels: utLabels,
+          legendElId: "unempTxLegend",
+          series: [
+            { id: "ut_tx", label: "總買賣單位 (左軸)", type: "bar", yAxis: "left", color: "rgba(59, 130, 246, 0.32)", borderColor: "#3b82f6", data: utTxs, formatTooltip: v => (v !== null ? `${v.toLocaleString()} 單位` : "—") },
+            { id: "ut_rate", label: "本地居民失業率 (右軸 %)", type: "line", yAxis: "right", color: "#e11d48", borderWidth: 2.4, data: utRates, formatTooltip: v => `${v.toFixed(1)}%` }
+          ],
+          leftAxis: { forceZero: true, formatTick: v => v.toLocaleString() },
+          rightAxis: { color: "#e11d48", formatTick: v => `${v.toFixed(1)}%` }
+        });
+
+        renderUnempTable();
+      }
+
+      function renderUnempTable() {
+        const q = (document.getElementById("unemp-table-search").value || "").trim().toLowerCase();
+        const sort = document.getElementById("unemp-table-sort").value;
+        let list = UNEMP_DATA.filter(d => !q || d.quarter.toLowerCase().includes(q));
+        if (sort === "time-desc") list.sort((a, b) => b.index - a.index);
+        else if (sort === "time-asc") list.sort((a, b) => a.index - b.index);
+        else if (sort === "rate-desc") list.sort((a, b) => b.rate - a.rate);
+        else if (sort === "rate-asc") list.sort((a, b) => a.rate - b.rate);
+
+        document.getElementById("unemp-table-body").innerHTML = list.map(r => {
+          const tag = r.rate < 2.5
+            ? `<span class="kpi-pill pill-up">充分就業 (&lt;2.5%)</span>`
+            : r.rate <= 3.5
+              ? `<span class="kpi-pill pill-neutral">平穩區間 (2.5–3.5%)</span>`
+              : `<span class="kpi-pill pill-down">就業承壓 (&gt;3.5%)</span>`;
+          return `
+            <tr>
+              <td class="font-bold">${r.quarter}</td>
+              <td class="text-right font-bold text-sky">${r.rate.toFixed(1)}%</td>
+              <td class="text-right ${r.qoq === null ? "text-muted" : r.qoq <= 0 ? "text-emerald" : "text-rose"}">${r.qoq === null ? "—" : fmtSigned(r.qoq, 2, " pp")}</td>
+              <td class="text-right ${r.yoy === null ? "text-muted" : r.yoy <= 0 ? "text-emerald" : "text-rose"}">${r.yoy === null ? "—" : fmtSigned(r.yoy, 2, " pp")}</td>
+              <td class="text-right text-orange">${r.ma4 ? r.ma4.toFixed(2) + "%" : "—"}</td>
+              <td class="text-right text-violet">${r.ma8 ? r.ma8.toFixed(2) + "%" : "—"}</td>
+              <td class="text-right">${tag}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      // =======================================================================
+      // 8E. 分頁八渲染：澳門住宅按揭貸款統計 (191期)
+      // =======================================================================
+      function fmtBillionMop(kMop) {
+        if (kMop === null || kMop === undefined || isNaN(kMop)) return "—";
+        const bil = kMop / 100000;
+        return `${bil.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} 億`;
+      }
+
+      function renderMtg() {
+        const slice = MORTGAGE_DATA.slice(state.mtgStart, state.mtgEnd + 1);
+        const latest = slice[slice.length - 1];
+
+        document.getElementById("mtg-kpi-period").textContent = latest.period;
+        document.getElementById("mtg-kpi-new").textContent = fmtBillionMop(latest.newTotal);
+        document.getElementById("mtg-kpi-new-res").textContent = fmtBillionMop(latest.newRes);
+        document.getElementById("mtg-kpi-new-non").textContent = fmtBillionMop(latest.newNon);
+        document.getElementById("mtg-kpi-new-eq").textContent = fmtBillionMop(latest.newEq);
+
+        const newMomEl = document.getElementById("mtg-kpi-new-mom");
+        if (latest.newMom !== null) {
+          newMomEl.textContent = `${fmtSigned(latest.newMom, 2, "%")} 按期`;
+          newMomEl.className = `kpi-pill ${latest.newMom >= 0 ? "pill-up" : "pill-down"}`;
+        } else {
+          newMomEl.textContent = "首期";
+          newMomEl.className = "kpi-pill pill-neutral";
+        }
+
+        document.getElementById("mtg-kpi-out").textContent = fmtBillionMop(latest.outTotal);
+        const outMomEl = document.getElementById("mtg-kpi-out-mom");
+        if (latest.outMom !== null) {
+          outMomEl.textContent = `${fmtSigned(latest.outMom, 2, "%")} 按期`;
+          outMomEl.className = `kpi-pill ${latest.outMom >= 0 ? "pill-up" : "pill-down"}`;
+        } else {
+          outMomEl.textContent = "首期";
+          outMomEl.className = "kpi-pill pill-neutral";
+        }
+
+        const resShare = latest.outTotal > 0 ? (latest.outRes / latest.outTotal) * 100 : 0;
+        document.getElementById("mtg-kpi-out-res-share").textContent = `${resShare.toFixed(2)}%`;
+
+        let outHigh = slice[0], newHigh = slice[0], delinqHigh = slice[0], delinqLow = slice[0];
+        slice.forEach(d => {
+          if (d.outTotal > outHigh.outTotal) outHigh = d;
+          if (d.newTotal > newHigh.newTotal) newHigh = d;
+          if (d.delinq > delinqHigh.delinq) delinqHigh = d;
+          if (d.delinq < delinqLow.delinq) delinqLow = d;
+        });
+
+        const outDdPct = outHigh.outTotal > 0 ? ((latest.outTotal - outHigh.outTotal) / outHigh.outTotal) * 100 : 0;
+        document.getElementById("mtg-kpi-out-dd").textContent = fmtSigned(outDdPct, 2, "%");
+
+        document.getElementById("mtg-kpi-delinq").textContent = latest.delinqFlag === "0#" ? "0# (<0.005%)" : `${latest.delinq.toFixed(2)}%`;
+        const delinqChgEl = document.getElementById("mtg-kpi-delinq-chg");
+        if (latest.delinqChg !== null) {
+          delinqChgEl.textContent = `${fmtSigned(latest.delinqChg, 2, " pp")} 按期`;
+          delinqChgEl.className = `kpi-pill ${latest.delinqChg <= 0 ? "pill-up" : "pill-down"}`;
+        } else {
+          delinqChgEl.textContent = "首期";
+          delinqChgEl.className = "kpi-pill pill-neutral";
+        }
+        document.getElementById("mtg-kpi-delinq-high").textContent = `${delinqHigh.delinq.toFixed(2)}% (${delinqHigh.period})`;
+        document.getElementById("mtg-kpi-delinq-low").textContent = delinqLow.delinqFlag === "0#" ? "0#" : `${delinqLow.delinq.toFixed(2)}%`;
+
+        document.getElementById("mtg-kpi-count").textContent = `共 ${slice.length} 期`;
+        document.getElementById("mtg-kpi-out-high").textContent = fmtBillionMop(outHigh.outTotal);
+        document.getElementById("mtg-kpi-out-high-p").textContent = outHigh.period;
+        document.getElementById("mtg-kpi-new-high").textContent = fmtBillionMop(newHigh.newTotal);
+        document.getElementById("mtg-kpi-new-high-p").textContent = newHigh.period;
+
+        // Chart 1: 新批核住宅按揭貸款（總數、居民、非居民、樓花 + MA6/MA12）
+        const toBil = v => (v !== null && v !== undefined ? Number((v / 100000).toFixed(3)) : null);
+        const newSeries = [
+          {
+            id: "mtg_new_tot",
+            label: "新批核總數",
+            type: "bar",
+            color: "rgba(245, 158, 11, 0.34)",
+            borderColor: "#d97706",
+            data: slice.map(d => toBil(d.newTotal)),
+            formatTooltip: (v, idx) => `${v.toFixed(2)} 億 (${slice[idx].newTotal.toLocaleString()} 千澳門元)`
+          },
+          {
+            id: "mtg_new_res",
+            label: "居民",
+            type: "line",
+            color: "#0284c7",
+            borderWidth: 2.2,
+            data: slice.map(d => toBil(d.newRes)),
+            formatTooltip: (v, idx) => `${v.toFixed(2)} 億 (${slice[idx].newRes.toLocaleString()} 千澳門元)`
+          },
+          {
+            id: "mtg_new_non",
+            label: "非居民",
+            type: "line",
+            color: "#059669",
+            borderWidth: 1.9,
+            data: slice.map(d => toBil(d.newNon)),
+            formatTooltip: (v, idx) => `${v.toFixed(2)} 億 (${slice[idx].newNon.toLocaleString()} 千澳門元)`
+          },
+          {
+            id: "mtg_new_eq",
+            label: "樓花按揭",
+            type: "line",
+            color: "#7c3aed",
+            borderWidth: 1.9,
+            data: slice.map(d => toBil(d.newEq)),
+            formatTooltip: (v, idx) => `${v.toFixed(2)} 億 (${slice[idx].newEq.toLocaleString()} 千澳門元)`
+          }
+        ];
+
+        if (state.mtgShowMA6) {
+          newSeries.push({
+            id: "mtg_new_ma6",
+            label: "新批核 MA6",
+            type: "line",
+            color: "#ea580c",
+            borderWidth: 1.8,
+            dash: [5, 3],
+            hidePoints: true,
+            data: slice.map(d => toBil(d.newMa6)),
+            formatTooltip: v => (v !== null ? `${v.toFixed(2)} 億` : "—")
+          });
+        }
+        if (state.mtgShowMA12) {
+          newSeries.push({
+            id: "mtg_new_ma12",
+            label: "新批核 MA12",
+            type: "line",
+            color: "#e11d48",
+            borderWidth: 1.8,
+            dash: [7, 4],
+            hidePoints: true,
+            data: slice.map(d => toBil(d.newMa12)),
+            formatTooltip: v => (v !== null ? `${v.toFixed(2)} 億` : "—")
+          });
+        }
+
+        renderNativeChart("mtgNewChart", {
+          labels: slice.map(d => d.period),
+          legendElId: "mtgNewLegend",
+          series: newSeries,
+          leftAxis: { forceZero: true, formatTick: v => `${v.toFixed(0)} 億` }
+        });
+
+        // Chart 2: 未償還住宅按揭貸款總額 (左軸 億澳門元) vs 貸款拖欠比率 (右軸 %)
+        const outSeries = [
+          {
+            id: "mtg_out_tot",
+            label: "未償還總額 (左軸 億澳門元)",
+            type: "line",
+            yAxis: "left",
+            color: "#0284c7",
+            borderWidth: 2.6,
+            data: slice.map(d => toBil(d.outTotal)),
+            formatTooltip: (v, idx) => `${v.toFixed(2)} 億 (${slice[idx].outTotal.toLocaleString()} 千澳門元)`
+          },
+          {
+            id: "mtg_delinq",
+            label: "住宅按揭拖欠比率 (右軸 %)",
+            type: "line",
+            yAxis: "right",
+            color: "#e11d48",
+            borderWidth: 2.5,
+            data: slice.map(d => d.delinq),
+            formatTooltip: (v, idx) => (slice[idx].delinqFlag === "0#" ? "0# (<0.005%)" : `${v.toFixed(4)}%`)
+          }
+        ];
+
+        if (state.mtgShowMA6) {
+          outSeries.push({
+            id: "mtg_out_ma6",
+            label: "未償還 MA6 (左軸)",
+            type: "line",
+            yAxis: "left",
+            color: "#ea580c",
+            borderWidth: 1.7,
+            dash: [5, 3],
+            hidePoints: true,
+            data: slice.map(d => toBil(d.outMa6)),
+            formatTooltip: v => (v !== null ? `${v.toFixed(2)} 億` : "—")
+          });
+        }
+        if (state.mtgShowMA12) {
+          outSeries.push({
+            id: "mtg_out_ma12",
+            label: "未償還 MA12 (左軸)",
+            type: "line",
+            yAxis: "left",
+            color: "#7c3aed",
+            borderWidth: 1.7,
+            dash: [7, 4],
+            hidePoints: true,
+            data: slice.map(d => toBil(d.outMa12)),
+            formatTooltip: v => (v !== null ? `${v.toFixed(2)} 億` : "—")
+          });
+        }
+
+        renderNativeChart("mtgOutDelinqChart", {
+          labels: slice.map(d => d.period),
+          legendElId: "mtgOutDelinqLegend",
+          series: outSeries,
+          leftAxis: { padLeft: 70, formatTick: v => `${v.toFixed(0)} 億` },
+          rightAxis: { color: "#e11d48", forceZero: true, formatTick: v => `${v.toFixed(2)}%` }
+        });
+
+        renderMtgTable();
+      }
+
+      function renderMtgTable() {
+        const q = (document.getElementById("mtg-table-search").value || "").trim().toLowerCase();
+        const sort = document.getElementById("mtg-table-sort").value;
+        let list = MORTGAGE_DATA.filter(d => !q || d.period.toLowerCase().includes(q));
+        if (sort === "time-desc") list.sort((a, b) => b.index - a.index);
+        else if (sort === "time-asc") list.sort((a, b) => a.index - b.index);
+        else if (sort === "new-desc") list.sort((a, b) => b.newTotal - a.newTotal);
+        else if (sort === "out-desc") list.sort((a, b) => b.outTotal - a.outTotal);
+        else if (sort === "delinq-desc") list.sort((a, b) => b.delinq - a.delinq);
+
+        document.getElementById("mtg-table-body").innerHTML = list.map(r => {
+          const delinqStr = r.delinqFlag === "0#" ? "0#" : `${r.delinq.toFixed(4)}%`;
+          return `
+            <tr>
+              <td class="font-bold">${r.period}</td>
+              <td class="text-muted">${r.freq === "Q" ? "按季" : "按月"}</td>
+              <td class="text-right font-bold text-amber">${r.newTotal.toLocaleString()}</td>
+              <td class="text-right text-sky">${r.newRes.toLocaleString()}</td>
+              <td class="text-right text-emerald">${r.newNon.toLocaleString()}</td>
+              <td class="text-right text-violet">${r.newEq.toLocaleString()}</td>
+              <td class="text-right font-bold text-sky">${r.outTotal.toLocaleString()}</td>
+              <td class="text-right">${r.outRes.toLocaleString()}</td>
+              <td class="text-right">${r.outNon.toLocaleString()}</td>
+              <td class="text-right font-bold text-rose">${delinqStr}</td>
+            </tr>
+          `;
+        }).join("");
+      }
+
       // =======================================================================
       // 9. CSV 匯出、瀏覽人次、下拉選單與雙重保險控制器 (window.__app)
       // =======================================================================
@@ -3506,19 +4696,13 @@
       function populateSelects() {
         const rStart = document.getElementById("r-start-select");
         const rEnd = document.getElementById("r-end-select");
-        const rCompA = document.getElementById("r-comp-a");
-        const rCompB = document.getElementById("r-comp-b");
         ROLLING_DATA.forEach((d, idx) => {
           const label = `#${String(d.seq).padStart(3, "0")} | ${d.period}`;
           rStart.add(new Option(label, idx));
           rEnd.add(new Option(label, idx));
-          rCompA.add(new Option(label, idx));
-          rCompB.add(new Option(label, idx));
         });
         rStart.value = state.rStart;
         rEnd.value = state.rEnd;
-        rCompA.value = state.rCompA;
-        rCompB.value = state.rCompB;
 
         const qStart = document.getElementById("q-start-select");
         const qEnd = document.getElementById("q-end-select");
@@ -3555,6 +4739,33 @@
         });
         rentStart.value = state.rentStart;
         rentEnd.value = state.rentEnd;
+
+        const incStart = document.getElementById("inc-start-select");
+        const incEnd = document.getElementById("inc-end-select");
+        INCOME_DATA.forEach((d, idx) => {
+          incStart.add(new Option(d.quarter, idx));
+          incEnd.add(new Option(d.quarter, idx));
+        });
+        incStart.value = state.incStart;
+        incEnd.value = state.incEnd;
+
+        const unempStart = document.getElementById("unemp-start-select");
+        const unempEnd = document.getElementById("unemp-end-select");
+        UNEMP_DATA.forEach((d, idx) => {
+          unempStart.add(new Option(d.quarter, idx));
+          unempEnd.add(new Option(d.quarter, idx));
+        });
+        unempStart.value = state.unempStart;
+        unempEnd.value = state.unempEnd;
+
+        const mtgStart = document.getElementById("mtg-start-select");
+        const mtgEnd = document.getElementById("mtg-end-select");
+        MORTGAGE_DATA.forEach((d, idx) => {
+          mtgStart.add(new Option(d.period, idx));
+          mtgEnd.add(new Option(d.period, idx));
+        });
+        mtgStart.value = state.mtgStart;
+        mtgEnd.value = state.mtgEnd;
       }
 
       function safeExec(fn) {
@@ -3571,6 +4782,9 @@
         else if (state.activeTab === "transactions") renderTransactions();
         else if (state.activeTab === "supply") renderSupply();
         else if (state.activeTab === "rent") renderRent();
+        else if (state.activeTab === "income") renderIncome();
+        else if (state.activeTab === "unemployment") renderUnemp();
+        else if (state.activeTab === "mortgage") renderMtg();
       }
 
       // 暴露全域控制器供內聯 onclick 與標準事件監聽共同調用
@@ -3831,6 +5045,135 @@
         },
         renderRentTable() { safeExec(renderRentTable); },
 
+        // 分頁六動作
+        setIncomeRange(r, btnEl) {
+          safeExec(() => {
+            const last = INCOME_DATA.length - 1;
+            if (r === "all") { state.incStart = 0; state.incEnd = last; }
+            else if (r === "1y") { state.incStart = Math.max(0, last - 4); state.incEnd = last; }
+            else if (r === "3y") { state.incStart = Math.max(0, last - 12); state.incEnd = last; }
+            else if (r === "5y") { state.incStart = Math.max(0, last - 20); state.incEnd = last; }
+            else if (r === "10y") { state.incStart = Math.max(0, last - 40); state.incEnd = last; }
+            document.getElementById("inc-start-select").value = state.incStart;
+            document.getElementById("inc-end-select").value = state.incEnd;
+            document.querySelectorAll("[data-inc-range]").forEach(b => b.classList.toggle("active", b === btnEl || b.dataset.incRange === r));
+            renderIncome();
+          });
+        },
+        onIncomeSelectChange() {
+          safeExec(() => {
+            const sEl = document.getElementById("inc-start-select");
+            const eEl = document.getElementById("inc-end-select");
+            state.incStart = Math.min(Number(sEl.value), Number(eEl.value) - 1);
+            state.incEnd = Math.max(Number(eEl.value), state.incStart + 1);
+            sEl.value = state.incStart;
+            eEl.value = state.incEnd;
+            renderIncome();
+          });
+        },
+        onIncomeIndustryChange() {
+          safeExec(() => {
+            state.incIndustry = document.getElementById("inc-industry-select").value;
+            renderIncome();
+          });
+        },
+        toggleIncomeMA(key, btnEl) {
+          safeExec(() => {
+            const prop = key === "ma4" ? "incShowMA4" : "incShowMA8";
+            const onCls = key === "ma4" ? "ma-on-orange" : "ma-on-violet";
+            state[prop] = !state[prop];
+            const targetBtn = btnEl || document.querySelector(`[data-inc-ma-toggle="${key}"]`);
+            if (targetBtn) {
+              targetBtn.classList.toggle(onCls, state[prop]);
+              targetBtn.classList.toggle("off", !state[prop]);
+            }
+            renderIncome();
+          });
+        },
+        renderIncomeTable() { safeExec(renderIncomeTable); },
+
+        // 分頁七動作
+        setUnempRange(r, btnEl) {
+          safeExec(() => {
+            const last = UNEMP_DATA.length - 1;
+            if (r === "all") { state.unempStart = 0; state.unempEnd = last; }
+            else if (r === "1y") { state.unempStart = Math.max(0, last - 4); state.unempEnd = last; }
+            else if (r === "3y") { state.unempStart = Math.max(0, last - 12); state.unempEnd = last; }
+            else if (r === "5y") { state.unempStart = Math.max(0, last - 20); state.unempEnd = last; }
+            else if (r === "10y") { state.unempStart = Math.max(0, last - 40); state.unempEnd = last; }
+            document.getElementById("unemp-start-select").value = state.unempStart;
+            document.getElementById("unemp-end-select").value = state.unempEnd;
+            document.querySelectorAll("[data-unemp-range]").forEach(b => b.classList.toggle("active", b === btnEl || b.dataset.unempRange === r));
+            renderUnemp();
+          });
+        },
+        onUnempSelectChange() {
+          safeExec(() => {
+            const sEl = document.getElementById("unemp-start-select");
+            const eEl = document.getElementById("unemp-end-select");
+            state.unempStart = Math.min(Number(sEl.value), Number(eEl.value) - 1);
+            state.unempEnd = Math.max(Number(eEl.value), state.unempStart + 1);
+            sEl.value = state.unempStart;
+            eEl.value = state.unempEnd;
+            renderUnemp();
+          });
+        },
+        toggleUnempMA(key, btnEl) {
+          safeExec(() => {
+            const prop = key === "ma4" ? "unempShowMA4" : "unempShowMA8";
+            const onCls = key === "ma4" ? "ma-on-orange" : "ma-on-violet";
+            state[prop] = !state[prop];
+            const targetBtn = btnEl || document.querySelector(`[data-unemp-ma-toggle="${key}"]`);
+            if (targetBtn) {
+              targetBtn.classList.toggle(onCls, state[prop]);
+              targetBtn.classList.toggle("off", !state[prop]);
+            }
+            renderUnemp();
+          });
+        },
+        renderUnempTable() { safeExec(renderUnempTable); },
+
+        // 分頁八動作
+        setMtgRange(r, btnEl) {
+          safeExec(() => {
+            const last = MORTGAGE_DATA.length - 1;
+            if (r === "all") { state.mtgStart = 0; state.mtgEnd = last; }
+            else if (r === "1y") { state.mtgStart = Math.max(0, last - 12); state.mtgEnd = last; }
+            else if (r === "3y") { state.mtgStart = Math.max(0, last - 36); state.mtgEnd = last; }
+            else if (r === "5y") { state.mtgStart = Math.max(0, last - 60); state.mtgEnd = last; }
+            else if (r === "10y") { state.mtgStart = Math.max(0, last - 120); state.mtgEnd = last; }
+            document.getElementById("mtg-start-select").value = state.mtgStart;
+            document.getElementById("mtg-end-select").value = state.mtgEnd;
+            document.querySelectorAll("[data-mtg-range]").forEach(b => b.classList.toggle("active", b === btnEl || b.dataset.mtgRange === r));
+            renderMtg();
+          });
+        },
+        onMtgSelectChange() {
+          safeExec(() => {
+            const sEl = document.getElementById("mtg-start-select");
+            const eEl = document.getElementById("mtg-end-select");
+            state.mtgStart = Math.min(Number(sEl.value), Number(eEl.value) - 1);
+            state.mtgEnd = Math.max(Number(eEl.value), state.mtgStart + 1);
+            sEl.value = state.mtgStart;
+            eEl.value = state.mtgEnd;
+            renderMtg();
+          });
+        },
+        toggleMtgMA(key, btnEl) {
+          safeExec(() => {
+            const prop = key === "ma6" ? "mtgShowMA6" : "mtgShowMA12";
+            const onCls = key === "ma6" ? "ma-on-orange" : "ma-on-violet";
+            state[prop] = !state[prop];
+            const targetBtn = btnEl || document.querySelector(`[data-mtg-ma-toggle="${key}"]`);
+            if (targetBtn) {
+              targetBtn.classList.toggle(onCls, state[prop]);
+              targetBtn.classList.toggle("off", !state[prop]);
+            }
+            renderMtg();
+          });
+        },
+        renderMtgTable() { safeExec(renderMtgTable); },
+
         // CSV 匯出
         exportCSV(type) {
           safeExec(() => {
@@ -3895,6 +5238,48 @@
                   d.peninsula.toFixed(1), d.taipa.toFixed(1), d.coloane.toFixed(1), d.spread.toFixed(1)
                 ]),
                 "已匯出每平方米平均租金 (31季) CSV"
+              );
+            } else if (type === "income") {
+              downloadCSV(
+                "澳門本地居民月工作收入中位數_按季及分行業_2008Q1-2024Q4.csv",
+                ["季度", "總體(澳門元)", "按季QoQ(%)", "按年YoY(%)", "製造業", "水電及氣體", "建築業", "批發及零售業", "酒店及飲食業", "運輸倉儲通訊", "金融業", "不動產及工商服務", "公共行政及社保", "教育", "醫療衛生及社福", "文娛博彩及其他服務"],
+                INCOME_DATA.map((d, idx) => {
+                  const f = v => (v !== null ? v : (idx < 4 ? "~" : "‡"));
+                  return [
+                    `"${d.quarter}"`, d.total,
+                    d.qoq !== null ? d.qoq.toFixed(2) : "",
+                    d.yoy !== null ? d.yoy.toFixed(2) : "",
+                    f(d.manufacturing), f(d.utilities), f(d.construction), f(d.retail),
+                    f(d.hotelFood), f(d.transport), f(d.finance), f(d.realEstate),
+                    f(d.publicAdmin), f(d.education), f(d.health), f(d.gaming)
+                  ];
+                }),
+                "已匯出本地居民月工作收入中位數 (68季) CSV"
+              );
+            } else if (type === "unemployment") {
+              downloadCSV(
+                "澳門本地居民失業率_按季_2008Q1-2026Q3.csv",
+                ["季度", "本地居民失業率(%)", "按季變動(百分點)", "按年變動(百分點)", "MA4", "MA8"],
+                UNEMP_DATA.map(d => [
+                  `"${d.quarter}"`, d.rate.toFixed(1),
+                  d.qoq !== null ? d.qoq.toFixed(2) : "",
+                  d.yoy !== null ? d.yoy.toFixed(2) : "",
+                  d.ma4 !== null ? d.ma4.toFixed(2) : "",
+                  d.ma8 !== null ? d.ma8.toFixed(2) : ""
+                ]),
+                "已匯出本地居民失業率 (75季) CSV"
+              );
+            } else if (type === "mortgage") {
+              downloadCSV(
+                "澳門住宅按揭貸款統計_2008Q4-2026年10月.csv",
+                ["統計期", "頻率", "新批核住宅按揭總數(千澳門元)", "新批核_居民(千澳門元)", "新批核_非居民(千澳門元)", "當中_樓花按揭總數(千澳門元)", "未償還住宅按揭總額(千澳門元)", "未償還_居民(千澳門元)", "未償還_非居民(千澳門元)", "住宅按揭貸款拖欠比率(%)"],
+                MORTGAGE_DATA.map(d => [
+                  `"${d.period}"`, d.freq === "Q" ? "按季" : "按月",
+                  d.newTotal, d.newRes, d.newNon, d.newEq,
+                  d.outTotal, d.outRes, d.outNon,
+                  d.delinqFlag === "0#" ? "0#" : d.delinq
+                ]),
+                "已匯出住宅按揭貸款統計 (191期) CSV"
               );
             }
           });
